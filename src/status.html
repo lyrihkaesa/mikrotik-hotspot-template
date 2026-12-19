@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="pragma" content="no-cache" />
     <meta http-equiv="expires" content="-1" />
-    <title>Pondok Mbodo Hotspot - Status</title>
+    <title>Kaesa Hotspot - Status</title>
     <link href="./css/output.css" rel="stylesheet" />
     <script src="./js/hotspot-ui.js"></script>
     <script>
@@ -39,53 +39,79 @@
     class="bg-gray-100 text-gray-900 dark:bg-gray-950 dark:text-gray-200 min-h-screen flex items-center justify-center p-4 transition-colors"
     $(if advert-pending == 'yes') onLoad="openAdvert()" $(endif)
   >
-    <main class="w-full max-w-md space-y-5">
+    <main class="w-full max-w-sm space-y-3.5 pt-10">
       <div class="text-center space-y-1">
         <span
-          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-lime-500/15 text-lime-700 dark:text-lime-400 border border-lime-500/30"
+          class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-lime-500/15 text-lime-700 dark:text-lime-400 border border-lime-500/30"
         >
-          <span class="w-2 h-2 rounded-full bg-lime-500 dark:bg-lime-400"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-lime-500 dark:bg-lime-400"></span>
           <span data-i18n="status_badge">Terhubung</span>
         </span>
         $(if login-by == 'trial')
-        <h1 class="text-xl font-semibold text-gray-900 dark:text-white pt-2" data-i18n="status_hi_trial">Halo, pengguna uji coba!</h1>
+        <h1 class="text-lg font-semibold text-gray-900 dark:text-white pt-1" data-i18n="status_hi_trial">Halo, pengguna uji coba!</h1>
         $(elif login-by != 'mac')
-        <h1 class="text-xl font-semibold text-gray-900 dark:text-white pt-2"><span data-i18n="status_hi_user">Halo, </span>$(username)!</h1>
+        <h1 class="text-lg font-semibold text-gray-900 dark:text-white pt-1"><span data-i18n="status_hi_user">Halo, </span>$(username)!</h1>
         $(endif)
-        <p class="text-sm text-gray-600 dark:text-gray-400" data-i18n="status_sub">Status koneksi hotspot aktif Anda saat ini.</p>
+        <p class="text-xs text-gray-600 dark:text-gray-400" data-i18n="status_sub">Status koneksi hotspot aktif Anda saat ini.</p>
       </div>
 
-      <form action="$(link-logout)" name="logout" onSubmit="return openLogout()" class="space-y-4">
+      <form action="$(link-logout)" name="logout" onSubmit="return openLogout()" class="space-y-3">
         <div class="bg-white dark:bg-gray-900/70 border border-gray-200 dark:border-gray-800 rounded-xl overflow-hidden shadow-sm dark:shadow-none">
-          <table class="w-full text-sm">
+          <table class="w-full text-xs">
             <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
               <tr>
-                <td class="px-4 py-3 text-gray-500 dark:text-gray-400" data-i18n="lbl_ip">Alamat IP</td>
-                <td class="px-4 py-3 text-right font-mono text-gray-900 dark:text-gray-100">$(ip)</td>
+                <td class="px-3.5 py-2.5 text-gray-500 dark:text-gray-400" data-i18n="lbl_ip">Alamat IP</td>
+                <td class="px-3.5 py-2.5 text-right">
+                  <button
+                    type="button"
+                    data-copy-value="$(ip)"
+                    class="font-mono text-gray-900 dark:text-gray-100 hover:text-lime-600 dark:hover:text-lime-400 border-b border-dashed border-gray-400/60 hover:border-lime-500 cursor-pointer transition-colors"
+                  >$(ip)</button>
+                </td>
               </tr>
+              $(if mac)
               <tr>
-                <td class="px-4 py-3 text-gray-500 dark:text-gray-400" data-i18n="lbl_bytes">Unggah / Unduh</td>
-                <td class="px-4 py-3 text-right font-medium text-gray-900 dark:text-gray-100">
+                <td class="px-3.5 py-2.5 text-gray-500 dark:text-gray-400" data-i18n="lbl_mac">Alamat MAC</td>
+                <td class="px-3.5 py-2.5 text-right">
+                  <button
+                    type="button"
+                    data-copy-value="$(mac)"
+                    class="font-mono text-gray-900 dark:text-gray-100 hover:text-lime-600 dark:hover:text-lime-400 border-b border-dashed border-gray-400/60 hover:border-lime-500 cursor-pointer transition-colors"
+                  >$(mac)</button>
+                </td>
+              </tr>
+              $(endif)
+              <tr>
+                <td class="px-3.5 py-2.5 text-gray-500 dark:text-gray-400" data-i18n="lbl_bytes">Unggah / Unduh</td>
+                <td class="px-3.5 py-2.5 text-right font-medium text-gray-900 dark:text-gray-100">
                   $(bytes-in-nice) / $(bytes-out-nice)
                 </td>
               </tr>
+              $(if remain-bytes-total-nice)
+              <tr>
+                <td class="px-3.5 py-2.5 text-gray-500 dark:text-gray-400" data-i18n="lbl_quota_left">Sisa Kuota</td>
+                <td class="px-3.5 py-2.5 text-right font-medium text-lime-600 dark:text-lime-400">$(remain-bytes-total-nice)</td>
+              </tr>
+              $(endif)
               $(if session-time-left)
               <tr>
-                <td class="px-4 py-3 text-gray-500 dark:text-gray-400" data-i18n="lbl_uptime_left">Terhubung / Sisa</td>
-                <td class="px-4 py-3 text-right font-medium text-gray-900 dark:text-gray-100">
-                  $(uptime) / <span class="text-lime-600 dark:text-lime-400">$(session-time-left)</span>
+                <td class="px-3.5 py-2.5 text-gray-500 dark:text-gray-400" data-i18n="lbl_uptime_left">Terhubung / Sisa</td>
+                <td class="px-3.5 py-2.5 text-right font-mono font-medium text-gray-900 dark:text-gray-100">
+                  <span id="hs-uptime" data-raw="$(uptime)">$(uptime)</span> / <span id="hs-left" data-raw="$(session-time-left)" class="text-lime-600 dark:text-lime-400">$(session-time-left)</span>
                 </td>
               </tr>
               $(else)
               <tr>
-                <td class="px-4 py-3 text-gray-500 dark:text-gray-400" data-i18n="lbl_uptime">Terhubung</td>
-                <td class="px-4 py-3 text-right font-medium text-gray-900 dark:text-gray-100">$(uptime)</td>
+                <td class="px-3.5 py-2.5 text-gray-500 dark:text-gray-400" data-i18n="lbl_uptime">Terhubung</td>
+                <td class="px-3.5 py-2.5 text-right font-mono font-medium text-gray-900 dark:text-gray-100">
+                  <span id="hs-uptime" data-raw="$(uptime)">$(uptime)</span>
+                </td>
               </tr>
               $(endif)
               $(if blocked == 'yes')
               <tr>
-                <td class="px-4 py-3 text-gray-500 dark:text-gray-400" data-i18n="lbl_status">Status</td>
-                <td class="px-4 py-3 text-right">
+                <td class="px-3.5 py-2.5 text-gray-500 dark:text-gray-400" data-i18n="lbl_status">Status</td>
+                <td class="px-3.5 py-2.5 text-right">
                   <a
                     class="text-amber-600 dark:text-amber-400 hover:underline font-medium"
                     href="$(link-advert)"
@@ -98,8 +124,10 @@
               </tr>
               $(elif refresh-timeout)
               <tr>
-                <td class="px-4 py-3 text-gray-500 dark:text-gray-400" data-i18n="lbl_refresh">Perbarui Status</td>
-                <td class="px-4 py-3 text-right text-gray-700 dark:text-gray-300">$(refresh-timeout)</td>
+                <td class="px-3.5 py-2.5 text-gray-500 dark:text-gray-400" data-i18n="lbl_refresh">Perbarui Status</td>
+                <td class="px-3.5 py-2.5 text-right font-mono text-gray-700 dark:text-gray-300">
+                  <span id="hs-refresh" data-secs="$(refresh-timeout-secs)">$(refresh-timeout)</span>
+                </td>
               </tr>
               $(endif)
             </tbody>
@@ -109,7 +137,7 @@
         $(if login-by-mac != 'yes')
         <button
           type="submit"
-          class="w-full py-3 px-4 rounded-xl bg-lime-500 hover:bg-lime-400 text-gray-950 font-semibold transition-colors cursor-pointer"
+          class="w-full py-2.5 px-4 text-sm rounded-xl bg-lime-500 hover:bg-lime-400 text-gray-950 font-semibold transition-colors cursor-pointer"
           data-i18n="btn_logout"
         >
           Keluar
@@ -117,5 +145,63 @@
         $(endif)
       </form>
     </main>
+
+    <script>
+      (function () {
+        function parseDuration(str) {
+          if (!str) return null;
+          var total = 0;
+          var matched = false;
+          var re = /(\d+)\s*([wdhms])/gi;
+          var units = { w: 604800, d: 86400, h: 3600, m: 60, s: 1 };
+          var m;
+          while ((m = re.exec(str)) !== null) {
+            total += parseInt(m[1], 10) * units[m[2].toLowerCase()];
+            matched = true;
+          }
+          if (matched) return total;
+          var n = parseInt(str, 10);
+          return isNaN(n) ? null : n;
+        }
+
+        function formatDuration(sec) {
+          if (sec < 0) sec = 0;
+          var d = Math.floor(sec / 86400); sec %= 86400;
+          var h = Math.floor(sec / 3600); sec %= 3600;
+          var m = Math.floor(sec / 60);
+          var s = sec % 60;
+          var parts = [];
+          if (d > 0) parts.push(d + 'd');
+          if (h > 0 || d > 0) parts.push(h + 'h');
+          if (m > 0 || h > 0 || d > 0) parts.push(m + 'm');
+          parts.push(s + 's');
+          return parts.join(' ');
+        }
+
+        var upEl = document.getElementById('hs-uptime');
+        var leftEl = document.getElementById('hs-left');
+        var refEl = document.getElementById('hs-refresh');
+
+        var upSecs = upEl ? parseDuration(upEl.getAttribute('data-raw')) : null;
+        var leftSecs = leftEl ? parseDuration(leftEl.getAttribute('data-raw')) : null;
+        var refSecs = refEl ? parseDuration(refEl.getAttribute('data-secs')) : null;
+
+        if (upSecs === null && leftSecs === null && refSecs === null) return;
+
+        function render() {
+          if (upEl && upSecs !== null) upEl.textContent = formatDuration(upSecs);
+          if (leftEl && leftSecs !== null) leftEl.textContent = formatDuration(leftSecs);
+          if (refEl && refSecs !== null) refEl.textContent = formatDuration(refSecs);
+        }
+
+        render();
+        setInterval(function () {
+          if (upSecs !== null) upSecs += 1;
+          if (leftSecs !== null && leftSecs > 0) leftSecs -= 1;
+          if (refSecs !== null && refSecs > 0) refSecs -= 1;
+          render();
+        }, 1000);
+      })();
+    </script>
   </body>
 </html>

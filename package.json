@@ -3,10 +3,13 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "favicon": "node scripts/generate-favicon.js",
+    "assets": "node scripts/generate-favicon.js"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.4"
   }

@@ -5,7 +5,7 @@
     <meta http-equiv="pragma" content="no-cache" />
     <meta http-equiv="expires" content="-1" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Pondok Mbodo Hotspot - Login</title>
+    <title>Kaesa Hotspot - Login</title>
     <link rel="preload" type="image/x-icon" href="/favicon.ico" as="icon" />
     <link href="./css/output.css" rel="stylesheet" />
     <script src="./js/hotspot-ui.js"></script>
@@ -54,31 +54,50 @@
     </script>
     $(endif)
 
-    <section class="min-h-screen flex items-center justify-center px-4 pt-16 pb-8">
-      <div class="w-full max-w-md flex items-center flex-col">
-        <div class="mb-3 p-2.5 rounded-2xl bg-white shadow-sm ring-1 ring-gray-200 dark:bg-gray-900 dark:ring-gray-800">
-          <img
-            src="./img/favicon-150x150.png"
-            alt="Logo Pondok Mbodo"
-            class="w-20 h-20 object-contain rounded-xl"
-          />
-        </div>
-        <h1 class="text-lg font-semibold tracking-tight text-gray-900 dark:text-white">Pondok Mbodo Hotspot</h1>
+    <section class="min-h-screen flex items-center justify-center px-5 pt-14 pb-8">
+      <div class="w-full max-w-xs flex flex-col items-center">
+        <img
+          src="./img/favicon-150x150.png"
+          alt="Logo Kaesa Hotspot"
+          class="w-16 h-16 object-contain rounded-2xl mb-3"
+        />
+        <h1 class="text-lg font-semibold tracking-tight text-gray-900 dark:text-white">Kaesa Hotspot</h1>
 
-        <p class="text-gray-600 dark:text-gray-400 text-center py-4">
-          $(if error == "")<span data-i18n="login_prompt">Tolong masuk untuk menggunakan layanan internet hotspot</span> $(if trial == 'yes')<br /><span data-i18n="trial_prefix">Tersedia uji coba gratis, </span>
-          <a class="text-lime-600 dark:text-lime-400 font-medium hover:underline" href="$(link-login-only)?dst=$(link-orig-esc)&amp;username=T-$(mac-esc)" data-i18n="trial_link">klik di sini</a>.$(endif) $(endif)
+        $(if error == "")
+        <p class="text-xs text-gray-500 dark:text-gray-400 text-center mt-1.5 mb-6 leading-relaxed">
+          <span data-i18n="login_prompt">Tolong masuk untuk menggunakan layanan internet hotspot</span>$(if trial == 'yes')
+          <br />
+          <a class="inline-block mt-1 text-lime-600 dark:text-lime-400 font-medium hover:underline" href="$(link-login-only)?dst=$(link-orig-esc)&amp;username=T-$(mac-esc)" data-i18n="trial_link">Uji coba gratis</a>$(endif)
         </p>
-        $(if error)
-        <p class="text-red-600 dark:text-red-500 text-center pt-2">$(error)</p>
         $(endif)
 
-        <div class="w-full bg-white dark:bg-gray-900/70 border border-gray-200 dark:border-gray-800 rounded-2xl p-5 shadow-sm dark:shadow-none space-y-4">
-          <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-gray-100 dark:bg-gray-950/80 border border-gray-200/80 dark:border-gray-800">
+        $(if error)
+        <div
+          role="alert"
+          class="w-full mt-4 mb-5 flex items-start gap-2 px-3 py-2.5 rounded-xl bg-red-500/10 text-red-600 dark:text-red-300"
+        >
+          <svg
+            class="w-4 h-4 mt-0.5 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 8v4m0 4h.01" />
+          </svg>
+          <p class="text-xs leading-snug">$(error)</p>
+        </div>
+        $(endif)
+
+        <div class="w-full">
+          <div class="flex border-b border-gray-200 dark:border-gray-800 mb-4">
             <button
               type="button"
-              class="py-2 px-3 rounded-lg text-sm font-semibold transition-all cursor-pointer"
-              :class="tab === 'voucher' ? 'bg-lime-500 text-gray-950 shadow-xs' : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'"
+              class="flex-1 pb-2.5 text-sm font-medium border-b-2 -mb-px transition-colors cursor-pointer"
+              :class="tab === 'voucher' ? 'border-lime-500 text-gray-900 dark:text-white' : 'border-transparent text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300'"
               @click="tab = 'voucher'; $dispatch('tab-change')"
               data-i18n="tab_voucher"
             >
@@ -86,8 +105,8 @@
             </button>
             <button
               type="button"
-              class="py-2 px-3 rounded-lg text-sm font-semibold transition-all cursor-pointer"
-              :class="tab === 'anggota' ? 'bg-lime-500 text-gray-950 shadow-xs' : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'"
+              class="flex-1 pb-2.5 text-sm font-medium border-b-2 -mb-px transition-colors cursor-pointer"
+              :class="tab === 'anggota' ? 'border-lime-500 text-gray-900 dark:text-white' : 'border-transparent text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300'"
               @click="tab = 'anggota'; $dispatch('tab-change')"
               data-i18n="tab_member"
             >
@@ -97,7 +116,7 @@
 
           <!-- prettier-ignore -->
           <form class="w-full" name="login" action="$(link-login-only)" method="post" $(if chap-id) onSubmit="return doLogin()" $(endif)>
-            <div class="flex flex-col space-y-3.5">
+            <div class="flex flex-col space-y-3">
             <input type="hidden" name="dst" value="$(link-orig)" />
             <input type="hidden" name="popup" value="true" />
 
@@ -105,7 +124,7 @@
               <div class="relative text-gray-900 dark:text-white">
                 <input
                   id="form-voucher"
-                  class="peer py-3 px-4 ps-11 block w-full bg-white border border-gray-300 dark:bg-gray-800 dark:border-transparent rounded-lg text-sm focus:border-lime-500 focus:ring-lime-500 disabled:opacity-50 disabled:pointer-events-none"
+                  class="peer py-2.5 px-3.5 ps-10 block w-full bg-white border border-gray-200 dark:bg-gray-900 dark:border-gray-800 rounded-xl text-sm outline-none focus:border-lime-500 dark:focus:border-lime-500 focus:ring-2 focus:ring-lime-500/20 transition-all disabled:opacity-50 disabled:pointer-events-none"
                   name="voucher"
                   type="text"
                   placeholder="Kode Voucher"
@@ -142,7 +161,7 @@
                 <div class="relative text-gray-900 dark:text-white">
                   <input
                     id="form-username"
-                    class="peer py-3 px-4 ps-11 block w-full bg-white border border-gray-300 dark:bg-gray-800 dark:border-transparent rounded-lg text-sm focus:border-lime-500 focus:ring-lime-500 disabled:opacity-50 disabled:pointer-events-none"
+                    class="peer py-2.5 px-3.5 ps-10 block w-full bg-white border border-gray-200 dark:bg-gray-900 dark:border-gray-800 rounded-xl text-sm outline-none focus:border-lime-500 dark:focus:border-lime-500 focus:ring-2 focus:ring-lime-500/20 transition-all disabled:opacity-50 disabled:pointer-events-none"
                     name="username"
                     type="text"
                     value="$(username)"
@@ -174,7 +193,7 @@
                 <div class="relative text-gray-900 dark:text-white" x-data="{ showPassword: false }">
                   <!-- Input Password -->
                   <input
-                    class="peer py-3 px-4 ps-11 block w-full bg-white border border-gray-300 dark:bg-gray-800 dark:border-transparent rounded-lg text-sm focus:border-lime-500 focus:ring-lime-500 disabled:opacity-50 disabled:pointer-events-none"
+                    class="peer py-2.5 px-3.5 ps-10 block w-full bg-white border border-gray-200 dark:bg-gray-900 dark:border-gray-800 rounded-xl text-sm outline-none focus:border-lime-500 dark:focus:border-lime-500 focus:ring-2 focus:ring-lime-500/20 transition-all disabled:opacity-50 disabled:pointer-events-none"
                     name="password"
                     :type="showPassword ? 'text' : 'password'"
                     placeholder="Kata Sandi"
@@ -219,11 +238,11 @@
               </div>
             </template>
 
-            <input class="bg-lime-500 hover:bg-lime-400 text-gray-950 font-semibold py-3 w-full rounded-xl cursor-pointer transition-colors" type="submit" value="Masuk" data-i18n-value="btn_login" />
+            <input class="mt-1 bg-lime-500 hover:bg-lime-400 text-gray-950 font-semibold text-sm py-2.5 w-full rounded-xl cursor-pointer transition-colors" type="submit" value="Masuk" data-i18n-value="btn_login" />
             </div>
           </form>
         </div>
-        <p class="py-6 text-sm text-gray-500 dark:text-gray-400">Powered by <a href="https://lyrihkaesa.github.io" class="text-lime-600 dark:text-lime-500 hover:underline">Kaesa Lyrih</a></p>
+        <p class="mt-6 text-xs text-gray-400 dark:text-gray-500">Powered by <a href="https://lyrihkaesa.github.io" class="text-lime-600 dark:text-lime-500 hover:underline">Kaesa Lyrih</a></p>
       </div>
     </section>
   </body>

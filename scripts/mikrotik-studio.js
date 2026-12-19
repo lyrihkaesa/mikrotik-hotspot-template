@@ -192,7 +192,16 @@ export function buildStudioHtml({ currentPage, currentScenario, scenarios, modeL
       border-top: 1px solid #1e293b;
       font-size: 11px;
       color: #64748b;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
+    .sb-footer a {
+      color: #a3e635;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .sb-footer a:hover { text-decoration: underline; }
 
     /* Right Preview Stage */
     .stage-wrap {
@@ -213,34 +222,53 @@ export function buildStudioHtml({ currentPage, currentScenario, scenarios, modeL
       gap: 12px;
       flex-shrink: 0;
     }
-    .device-group {
+    .device-bar {
       display: flex;
-      gap: 4px;
-      background: #020617;
-      padding: 3px;
-      border-radius: 8px;
-      border: 1px solid #1e293b;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
-    .dev-btn {
-      background: transparent;
-      color: #94a3b8;
-      border: none;
-      border-radius: 6px;
-      padding: 5px 11px;
+    .device-select {
+      background: #020617;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 7px;
+      padding: 5px 9px;
       font: inherit;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
     }
-    .dev-btn:hover { color: #f8fafc; }
-    .dev-btn.active {
-      background: #84cc16;
-      color: #0f172a;
+    .device-select:focus { outline: none; border-color: #84cc16; }
+    .dim-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 7px;
+      padding: 2px 6px;
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      color: #64748b;
     }
+    .dim-input {
+      width: 50px;
+      background: transparent;
+      border: none;
+      color: #e2e8f0;
+      font: inherit;
+      font-size: 12px;
+      text-align: center;
+      padding: 3px 0;
+    }
+    .dim-input:focus { outline: none; color: #a3e635; }
+    .dim-input::-webkit-inner-spin-button,
+    .dim-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
     .stage-meta {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       font-size: 12px;
       color: #94a3b8;
       font-family: ui-monospace, monospace;
@@ -335,20 +363,33 @@ export function buildStudioHtml({ currentPage, currentScenario, scenarios, modeL
 
       <div class="sb-body" id="sb-body"></div>
 
-      <div class="sb-footer" id="sb-footer">
-        Tidak ikut masuk ke dist/ saat npm run build
+      <div class="sb-footer">
+        <a href="https://manual.mikrotik.com/docs/authentication-authorization-accounting/hotspot-captive-portal" target="_blank" rel="noopener noreferrer" id="sb-docs-link">↗ Dokumentasi Resmi MikroTik</a>
+        <span id="sb-footer">Tidak ikut masuk ke dist/ saat npm run build</span>
       </div>
     </aside>
 
     <section class="stage-wrap">
       <header class="stage-bar">
-        <div class="device-group">
-          <button class="dev-btn active" data-device="desktop" id="dev-desktop" type="button">Desktop</button>
-          <button class="dev-btn" data-device="tablet" id="dev-tablet" type="button">Tablet</button>
-          <button class="dev-btn" data-device="android" id="dev-android" type="button">Android</button>
+        <div class="device-bar">
+          <select class="device-select" id="device-select" aria-label="Preset ukuran layar">
+            <option value="responsive">Responsive (100%)</option>
+            <option value="galaxy-a55">Samsung Galaxy A55</option>
+            <option value="galaxy-s24">Samsung Galaxy S24</option>
+            <option value="iphone-15">iPhone 15 / 16</option>
+            <option value="android-sm">Android Compact</option>
+            <option value="tablet">Tablet / iPad</option>
+            <option value="desktop">Desktop (1280×720)</option>
+            <option value="custom">Custom</option>
+          </select>
+          <div class="dim-group" id="dim-group">
+            <input type="number" class="dim-input" id="vp-w" min="240" max="2560" aria-label="Width px" />
+            <span>×</span>
+            <input type="number" class="dim-input" id="vp-h" min="320" max="2560" aria-label="Height px" />
+          </div>
+          <button class="icon-btn" id="rotate-btn" type="button" title="Putar layar (Portrait / Landscape)">⇄</button>
         </div>
         <div class="stage-meta">
-          <span id="viewport-label">100% × 100%</span>
           <button class="icon-btn" id="reload-btn" type="button" title="Reload preview">↻</button>
           <button class="icon-btn" id="open-btn" type="button" title="Buka di tab baru">↗</button>
         </div>
@@ -366,16 +407,36 @@ export function buildStudioHtml({ currentPage, currentScenario, scenarios, modeL
     (function () {
       var DATA = ${serialized};
       var DEVICES = {
-        desktop: { w: '100%', h: '100%', label: 'Desktop (100%)', cls: 'desktop' },
-        tablet: { w: '768px', h: '960px', label: '768 × 960', cls: 'tablet' },
-        android: { w: '390px', h: '844px', label: '390 × 844', cls: 'mobile' }
+        'responsive': { w: 0, h: 0, cls: 'desktop' },
+        'galaxy-a55': { w: 412, h: 915, cls: 'mobile' },
+        'galaxy-s24': { w: 360, h: 780, cls: 'mobile' },
+        'iphone-15': { w: 393, h: 852, cls: 'mobile' },
+        'android-sm': { w: 360, h: 800, cls: 'mobile' },
+        'tablet': { w: 768, h: 1024, cls: 'tablet' },
+        'desktop': { w: 1280, h: 720, cls: 'desktop' }
       };
 
       var lang = localStorage.getItem('mt-lang') || 'id';
-      var device = localStorage.getItem('mt-device') || 'android';
+      var device = localStorage.getItem('mt-device') || 'galaxy-a55';
+      var customW = parseInt(localStorage.getItem('mt-vp-w') || '412', 10);
+      var customH = parseInt(localStorage.getItem('mt-vp-h') || '915', 10);
       var activeTab = 'page';
       var currentPage = DATA.currentPage;
       var currentScenario = DATA.currentScenario;
+      var fieldToggles = {
+        'mac': true,
+        'remain-bytes-total-nice': true,
+        'session-time-left': true,
+        'refresh-timeout': true,
+        'blocked': false
+      };
+      var FIELD_META = [
+        { key: 'mac', id: 'Alamat MAC ($(mac))', en: 'MAC Address ($(mac))' },
+        { key: 'remain-bytes-total-nice', id: 'Sisa Kuota ($(remain-bytes-total-nice))', en: 'Quota Left ($(remain-bytes-total-nice))' },
+        { key: 'session-time-left', id: 'Sisa Waktu ($(session-time-left))', en: 'Time Left ($(session-time-left))' },
+        { key: 'refresh-timeout', id: 'Perbarui Status ($(refresh-timeout))', en: 'Status Refresh ($(refresh-timeout))' },
+        { key: 'blocked', id: 'Peringatan Iklan ($(blocked))', en: 'Advert Required ($(blocked))' }
+      ];
 
       var langBtn = document.getElementById('lang-btn');
       var lblPage = document.getElementById('lbl-page');
@@ -387,9 +448,14 @@ export function buildStudioHtml({ currentPage, currentScenario, scenarios, modeL
       var tabVars = document.getElementById('tab-vars');
       var sbBody = document.getElementById('sb-body');
       var sbFooter = document.getElementById('sb-footer');
+      var sbDocsLink = document.getElementById('sb-docs-link');
       var frameShell = document.getElementById('frame-shell');
       var iframe = document.getElementById('preview-frame');
-      var vpLabel = document.getElementById('viewport-label');
+      var deviceSel = document.getElementById('device-select');
+      var dimGroup = document.getElementById('dim-group');
+      var vpWInput = document.getElementById('vp-w');
+      var vpHInput = document.getElementById('vp-h');
+      var rotateBtn = document.getElementById('rotate-btn');
       var reloadBtn = document.getElementById('reload-btn');
       var openBtn = document.getElementById('open-btn');
 
@@ -403,7 +469,22 @@ export function buildStudioHtml({ currentPage, currentScenario, scenarios, modeL
       }
 
       function previewUrl() {
-        return '/' + currentPage + '?__raw=1&scenario=' + encodeURIComponent(currentScenario);
+        var url = '/' + currentPage + '?__raw=1&scenario=' + encodeURIComponent(currentScenario);
+        if (currentPage === 'status.html') {
+          var hide = [];
+          var show = [];
+          Object.keys(fieldToggles).forEach(function (k) {
+            if (k === 'blocked') {
+              if (fieldToggles[k]) show.push(k);
+              else hide.push(k);
+            } else if (!fieldToggles[k]) {
+              hide.push(k);
+            }
+          });
+          if (hide.length) url += '&hide=' + encodeURIComponent(hide.join(','));
+          if (show.length) url += '&show=' + encodeURIComponent(show.join(','));
+        }
+        return url;
       }
 
       function syncFrame() {
@@ -415,17 +496,44 @@ export function buildStudioHtml({ currentPage, currentScenario, scenarios, modeL
         iframe.src = previewUrl();
       }
 
+      function setFrameSize(w, h, cls) {
+        if (!w || !h) {
+          frameShell.className = 'frame-shell desktop';
+          frameShell.style.width = '100%';
+          frameShell.style.height = '100%';
+          dimGroup.style.opacity = '0.45';
+          rotateBtn.disabled = true;
+          vpWInput.value = '';
+          vpHInput.value = '';
+          return;
+        }
+        var frameCls = cls || (w <= 480 ? 'mobile' : (w <= 900 ? 'tablet' : 'desktop'));
+        frameShell.className = 'frame-shell ' + frameCls;
+        frameShell.style.width = w + 'px';
+        frameShell.style.height = h + 'px';
+        dimGroup.style.opacity = '1';
+        rotateBtn.disabled = false;
+        vpWInput.value = w;
+        vpHInput.value = h;
+        customW = w;
+        customH = h;
+        localStorage.setItem('mt-vp-w', String(w));
+        localStorage.setItem('mt-vp-h', String(h));
+      }
+
       function applyDevice(dev) {
-        device = DEVICES[dev] ? dev : 'desktop';
+        if (dev === 'custom') {
+          device = 'custom';
+          localStorage.setItem('mt-device', 'custom');
+          deviceSel.value = 'custom';
+          setFrameSize(customW || 412, customH || 915);
+          return;
+        }
+        device = DEVICES[dev] ? dev : 'galaxy-a55';
         localStorage.setItem('mt-device', device);
+        deviceSel.value = device;
         var cfg = DEVICES[device];
-        frameShell.className = 'frame-shell ' + cfg.cls;
-        frameShell.style.width = cfg.w;
-        frameShell.style.height = cfg.h;
-        vpLabel.textContent = cfg.label;
-        document.querySelectorAll('.dev-btn').forEach(function (b) {
-          b.classList.toggle('active', b.getAttribute('data-device') === device);
-        });
+        setFrameSize(cfg.w, cfg.h, cfg.cls);
       }
 
       function renderSelects() {
@@ -448,6 +556,7 @@ export function buildStudioHtml({ currentPage, currentScenario, scenarios, modeL
         tabPage.textContent = t('Halaman', 'This Page');
         tabFiles.textContent = t('Semua File', 'All Files');
         tabVars.textContent = t('Variabel', 'Variables');
+        sbDocsLink.textContent = t('↗ Dokumentasi Resmi MikroTik', '↗ Official MikroTik Docs');
         sbFooter.textContent = t('Hanya tampil di dev/preview — tidak masuk ke dist/.', 'Dev/preview only — never bundled into dist/.');
       }
 
@@ -468,6 +577,19 @@ export function buildStudioHtml({ currentPage, currentScenario, scenarios, modeL
               html += '<span class="chip" data-copy="' + v.replace(/"/g, '&quot;') + '">' + v + '</span>';
             });
             html += '</div>';
+
+            if (currentPage === 'status.html') {
+              html += '<div class="card">'
+                + '<div class="card-title">' + t('Show / Hide Field (Preview)', 'Show / Hide Fields (Preview)') + '</div>';
+              FIELD_META.forEach(function (f) {
+                var checked = fieldToggles[f.key] ? ' checked' : '';
+                html += '<label style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:12px;color:#cbd5e1;cursor:pointer;">'
+                  + '<input type="checkbox" class="mt-field-toggle" data-key="' + f.key + '"' + checked + ' style="accent-color:#84cc16;cursor:pointer;" />'
+                  + '<span>' + f[lang] + '</span>'
+                  + '</label>';
+              });
+              html += '</div>';
+            }
           }
         } else if (activeTab === 'files') {
           Object.keys(DATA.pageDocs).forEach(function (file) {
@@ -508,6 +630,12 @@ export function buildStudioHtml({ currentPage, currentScenario, scenarios, modeL
             syncFrame();
           });
         });
+        sbBody.querySelectorAll('.mt-field-toggle').forEach(function (cb) {
+          cb.addEventListener('change', function () {
+            fieldToggles[cb.getAttribute('data-key')] = cb.checked;
+            syncFrame();
+          });
+        });
       }
 
       function renderAll() {
@@ -542,8 +670,27 @@ export function buildStudioHtml({ currentPage, currentScenario, scenarios, modeL
         });
       });
 
-      document.querySelectorAll('.dev-btn').forEach(function (btn) {
-        btn.addEventListener('click', function () { applyDevice(btn.getAttribute('data-device')); });
+      deviceSel.addEventListener('change', function () { applyDevice(deviceSel.value); });
+
+      function onDimInput() {
+        var w = Math.max(240, Math.min(2560, parseInt(vpWInput.value, 10) || 412));
+        var h = Math.max(320, Math.min(2560, parseInt(vpHInput.value, 10) || 915));
+        device = 'custom';
+        deviceSel.value = 'custom';
+        localStorage.setItem('mt-device', 'custom');
+        setFrameSize(w, h);
+      }
+      vpWInput.addEventListener('change', onDimInput);
+      vpHInput.addEventListener('change', onDimInput);
+
+      rotateBtn.addEventListener('click', function () {
+        if (device === 'responsive') return;
+        var w = parseInt(vpWInput.value, 10) || customW;
+        var h = parseInt(vpHInput.value, 10) || customH;
+        device = 'custom';
+        deviceSel.value = 'custom';
+        localStorage.setItem('mt-device', 'custom');
+        setFrameSize(h, w);
       });
 
       reloadBtn.addEventListener('click', function () { iframe.contentWindow.location.reload(); });

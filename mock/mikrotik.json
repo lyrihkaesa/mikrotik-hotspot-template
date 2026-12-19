@@ -1,11 +1,11 @@
 {
   "defaultScenario": "normal",
   "defaults": {
-    "hostname": "hotspot.pondokmbodo.local",
-    "location-id": "pondok-mbodo-01",
-    "location-name": "Pondok Mbodo Hotspot",
+    "hostname": "hotspot.kaesa.local",
+    "location-id": "kaesa-hotspot-01",
+    "location-name": "Kaesa Hotspot",
     "username": "vcr-98421",
-    "ip": "10.10.10.25",
+    "ip": "192.168.69.69",
     "mac": "AA:BB:CC:DD:EE:FF",
     "mac-esc": "AA%3ABB%3ACC%3ADD%3AEE%3AFF",
     "link-login": "login.html",
@@ -27,6 +27,7 @@
     "session-time-left": "4h 36m 15s",
     "bytes-in-nice": "148.2 MiB",
     "bytes-out-nice": "24.6 MiB",
+    "remain-bytes-total-nice": "827.2 MiB",
     "refresh-timeout": "1m",
     "refresh-timeout-secs": "60",
     "popup": "false",
@@ -50,7 +51,7 @@
     "error": {
       "label": "Login Error",
       "vars": {
-        "error": "Invalid username or password (kode voucher salah atau kadaluarsa)",
+        "error": "Kode voucher atau kata sandi salah. Silakan periksa kembali.",
         "trial": "yes"
       }
     },

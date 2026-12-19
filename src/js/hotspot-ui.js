@@ -6,7 +6,7 @@
     id: {
       login_prompt: 'Tolong masuk untuk menggunakan layanan internet hotspot',
       trial_prefix: 'Tersedia uji coba gratis, ',
-      trial_link: 'klik di sini',
+      trial_link: 'Uji coba gratis',
       tab_voucher: 'Voucher',
       tab_member: 'Anggota',
       ph_voucher: 'Kode Voucher',
@@ -27,6 +27,8 @@
       lbl_uptime: 'Terhubung',
       lbl_duration: 'Durasi Sesi',
       lbl_time_left: 'Sisa Waktu',
+      lbl_quota_left: 'Sisa Kuota',
+      lbl_login_by: 'Metode Masuk',
       lbl_status: 'Status',
       lbl_refresh: 'Perbarui Status',
       advert_req: 'Iklan diperlukan',
@@ -44,11 +46,13 @@
       theme_light: 'Tema Terang',
       theme_dark: 'Tema Gelap',
       theme_system: 'Ikuti Sistem',
+      copied: 'Tersalin!',
+      copy_hint: 'Klik untuk menyalin',
     },
     en: {
       login_prompt: 'Please log in to use the hotspot internet service',
       trial_prefix: 'Free trial is available, ',
-      trial_link: 'click here',
+      trial_link: 'Free trial',
       tab_voucher: 'Voucher',
       tab_member: 'Member',
       ph_voucher: 'Voucher Code',
@@ -69,6 +73,8 @@
       lbl_uptime: 'Connected',
       lbl_duration: 'Session Time',
       lbl_time_left: 'Time Left',
+      lbl_quota_left: 'Quota Left',
+      lbl_login_by: 'Login Method',
       lbl_status: 'Status',
       lbl_refresh: 'Status Refresh',
       advert_req: 'Advertisement required',
@@ -86,6 +92,8 @@
       theme_light: 'Light Theme',
       theme_dark: 'Dark Theme',
       theme_system: 'System Theme',
+      copied: 'Copied!',
+      copy_hint: 'Click to copy',
     },
   };
 
@@ -257,6 +265,48 @@
     applyLang(getLang());
   };
 
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+    } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function bindCopyButtons() {
+    var nodes = document.querySelectorAll('[data-copy-value]');
+    for (var i = 0; i < nodes.length; i++) {
+      (function (el) {
+        if (el.getAttribute('data-copy-bound') === '1') return;
+        el.setAttribute('data-copy-bound', '1');
+        var dict = I18N[getLang()] || I18N.id;
+        el.title = dict.copy_hint;
+        el.addEventListener('click', function () {
+          var val = el.getAttribute('data-copy-value') || el.textContent.trim();
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(val).catch(function () {
+              fallbackCopy(val);
+            });
+          } else {
+            fallbackCopy(val);
+          }
+          var orig = el.textContent;
+          var curDict = I18N[getLang()] || I18N.id;
+          el.textContent = curDict.copied;
+          setTimeout(function () {
+            el.textContent = orig;
+          }, 1000);
+        });
+      })(nodes[i]);
+    }
+  }
+
   // Apply theme immediately to avoid flash
   applyTheme(getTheme());
 
@@ -264,5 +314,6 @@
     mountControls();
     applyTheme(getTheme());
     applyLang(getLang());
+    bindCopyButtons();
   });
 })();

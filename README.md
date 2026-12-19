@@ -19,6 +19,7 @@ npm install
 npm run dev      # Buka Studio (setting & panduan di kiri, preview Desktop/Tablet/Android di kanan)
 npm run build    # Compile src/ -> dist/ (bersih, minified, siap upload ke MikroTik)
 npm run preview  # Preview hasil akhir folder dist/ di dalam Studio sebelum upload
+npm run assets   # Konversi & kompres otomatis logo -> favicon.ico/150px & bg -> WebP hemat flash
 ```
 Fitur di **MikroTik Hotspot Studio** (`dev` & `preview`):
 - **Sidebar Kiri:** Pilih halaman template, ganti skenario simulasi (`normal`, `error`, `no-trial`, `no-chap`, `trial-active`, `advert`), ganti bahasa panduan **`ID` / `EN`**, serta baca 3 tab dokumentasi (**Halaman**, **Semua File**, dan **Variabel `$(...)`** yang bisa diklik untuk menyalin).
@@ -26,11 +27,23 @@ Fitur di **MikroTik Hotspot Studio** (`dev` & `preview`):
 
 > Studio, panduan, dan data mock **tidak pernah ikut masuk ke folder `dist/`**.
 
-### 2. Multi-Bahasa & Dark / Light Mode (di Template Asli)
-Setiap halaman UI hotspot sudah dilengkapi [src/js/hotspot-ui.js](src/js/hotspot-ui.js) (~6.4 KB, 100% offline):
-- **Bahasa:** Default **`id`** (Bahasa Indonesia), user bisa pindah ke **`en`** (English) lewat tombol di pojok kanan atas. Pilihan tersimpan di `localStorage` (`hotspot_lang`).
-- **Tema:** Default **`dark`**, user bisa pindah ke **`light`** lewat tombol **`☀`/`☾`** di pojok kanan atas. Pilihan tersimpan di `localStorage` (`hotspot_theme`).
+### 2. Multi-Bahasa & Dark / Light / System Mode (di Template Asli)
+Setiap halaman UI hotspot sudah dilengkapi [src/js/hotspot-ui.js](src/js/hotspot-ui.js) (~8 KB, 100% offline):
+- **Bahasa:** Default **`id`** (Bahasa Indonesia), user bisa pindah ke **`en`** (English) lewat segmented pill di pojok kanan atas. Pilihan tersimpan di `localStorage` (`hotspot_lang`).
+- **Tema:** 3-way switcher ala Filament PHP (**`Light` / `Dark` / `System`**) dengan ikon SVG inline; default **`system`** mengikuti tema perangkat. Pilihan tersimpan di `localStorage` (`hotspot_theme`).
 - Menggunakan Tailwind CSS v4 class-based dark mode (`@custom-variant dark (&:where(.dark, .dark *));` di `src/css/input.css`).
+
+#### Optimasi Aset (Logo, Favicon & Background)
+Letakkan file gambar di `images/`, `src/img/`, atau root project, lalu jalankan:
+```bash
+npm run assets                        # Auto-deteksi logo.* dan bg.*/background.*
+npm run assets -- path/ke/logo.png    # Atau tentukan file tertentu
+```
+- `logo.{png,jpg,jpeg,webp,svg}` → `src/favicon.ico` (`16/32/48px`) + `src/img/favicon-150x150.png` (`150×150px` terkompresi)
+- `bg.*` / `background.*` → `src/img/bg.webp` (maks `1280px`, WebP terkompresi)
+
+#### Agent Skill
+Repo ini dilengkapi skill khusus di [.agents/skills/mikrotik-hotspot-template/SKILL.md](.agents/skills/mikrotik-hotspot-template/SKILL.md) agar AI agent otomatis memahami struktur `src/` vs `dist/`, aturan variabel `$(...)`, CHAP vs PAP, i18n, dan tooling build.
 
 ### 3. Struktur Folder
 | Path | Fungsi |

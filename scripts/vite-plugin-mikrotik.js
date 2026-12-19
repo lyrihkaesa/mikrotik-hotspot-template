@@ -53,6 +53,31 @@ export function mikrotikHotspotPlugin(options = {}) {
   const srcDir = path.resolve(projectRoot, options.srcDir || 'src');
   const distDir = path.resolve(projectRoot, options.distDir || 'dist');
   const mockFile = path.resolve(projectRoot, 'mock/mikrotik.json');
+  let simTick = 0;
+
+  function formatBytesNice(bytes) {
+    if (bytes >= 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GiB`;
+    if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MiB`;
+    return `${Math.max(0, Math.round(bytes / 1024))} KiB`;
+  }
+
+  function applySimulatedTraffic(vars, pathname) {
+    if (pathname !== '/status.html') return;
+    if (simTick > 0) {
+      const addedIn = simTick * (1.2 + (simTick % 3) * 0.4) * 1024 * 1024;
+      const addedOut = simTick * (0.4 + (simTick % 2) * 0.3) * 1024 * 1024;
+      const baseIn = 148.2 * 1024 * 1024;
+      const baseOut = 24.6 * 1024 * 1024;
+      const baseRemain = 827.2 * 1024 * 1024;
+
+      if (vars['bytes-in-nice'] === '148.2 MiB') vars['bytes-in-nice'] = formatBytesNice(baseIn + addedIn);
+      if (vars['bytes-out-nice'] === '24.6 MiB') vars['bytes-out-nice'] = formatBytesNice(baseOut + addedOut);
+      if (vars['remain-bytes-total-nice'] === '827.2 MiB') {
+        vars['remain-bytes-total-nice'] = formatBytesNice(Math.max(0, baseRemain - addedIn - addedOut));
+      }
+    }
+    simTick += 1;
+  }
 
   function createHtmlMiddleware({ baseDir, modeLabel, isDev }) {
     return (req, res, next) => {
@@ -73,6 +98,26 @@ export function mikrotikHotspotPlugin(options = {}) {
       const scenarioId = resolveScenario(req, urlObj, mock);
       const scenarioVars = mock.scenarios[scenarioId]?.vars || {};
       const mergedVars = { ...mock.defaults, ...scenarioVars };
+
+      // Allow Studio sidebar show/hide toggles to override mock variables dynamically
+      const hideParam = urlObj.searchParams.get('hide');
+      if (hideParam) {
+        for (const key of hideParam.split(',').map((s) => s.trim()).filter(Boolean)) {
+          if (key === 'blocked') mergedVars.blocked = 'no';
+          else if (key === 'refresh-timeout') {
+            mergedVars['refresh-timeout'] = '';
+            mergedVars['refresh-timeout-secs'] = '';
+          } else {
+            mergedVars[key] = '';
+          }
+        }
+      }
+      const showParam = urlObj.searchParams.get('show');
+      if (showParam) {
+        for (const key of showParam.split(',').map((s) => s.trim()).filter(Boolean)) {
+          if (key === 'blocked') mergedVars.blocked = 'yes';
+        }
+      }
 
       const isRaw = urlObj.searchParams.get('__raw') === '1';
       const isIframe = req.headers['sec-fetch-dest'] === 'iframe';
@@ -96,6 +141,7 @@ export function mikrotikHotspotPlugin(options = {}) {
       }
 
       let html = fs.readFileSync(filePath, 'utf8');
+      applySimulatedTraffic(mergedVars, pathname);
       html = renderMikrotikTemplate(html, mergedVars);
 
       // In dev mode, load Tailwind CSS through Vite's HMR pipeline
@@ -153,7 +199,13 @@ export function mikrotikHotspotPlugin(options = {}) {
       const outputCssFull = path.resolve(srcDir, 'css/output.css');
 
       copyDirRecursive(srcDir, distDir, (fullPath) => {
-        return fullPath === inputCssFull || fullPath === outputCssFull;
+        if (fullPath === inputCssFull || fullPath === outputCssFull) return true;
+        // Skip raw source logo/bg files (optimized versions live at favicon.ico, favicon-150x150.png, bg.webp)
+        const baseName = path.basename(fullPath).toLowerCase();
+        if (/^(logo|bg|background)\.(png|jpg|jpeg|webp|svg)$/.test(baseName) && baseName !== 'bg.webp') {
+          return true;
+        }
+        return false;
       });
 
       const report = validateMikrotikDist(distDir);
