@@ -48,7 +48,7 @@
           <span data-i18n="status_badge">Terhubung</span>
         </span>
         $(if login-by == 'trial')
-        <h1 class="text-xl font-semibold text-gray-900 dark:text-white pt-2" data-i18n="status_hi_trial">Halo, pengguna trial!</h1>
+        <h1 class="text-xl font-semibold text-gray-900 dark:text-white pt-2" data-i18n="status_hi_trial">Halo, pengguna uji coba!</h1>
         $(elif login-by != 'mac')
         <h1 class="text-xl font-semibold text-gray-900 dark:text-white pt-2"><span data-i18n="status_hi_user">Halo, </span>$(username)!</h1>
         $(endif)
@@ -60,11 +60,11 @@
           <table class="w-full text-sm">
             <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
               <tr>
-                <td class="px-4 py-3 text-gray-500 dark:text-gray-400" data-i18n="lbl_ip">IP Address</td>
+                <td class="px-4 py-3 text-gray-500 dark:text-gray-400" data-i18n="lbl_ip">Alamat IP</td>
                 <td class="px-4 py-3 text-right font-mono text-gray-900 dark:text-gray-100">$(ip)</td>
               </tr>
               <tr>
-                <td class="px-4 py-3 text-gray-500 dark:text-gray-400" data-i18n="lbl_bytes">Bytes Up / Down</td>
+                <td class="px-4 py-3 text-gray-500 dark:text-gray-400" data-i18n="lbl_bytes">Unggah / Unduh</td>
                 <td class="px-4 py-3 text-right font-medium text-gray-900 dark:text-gray-100">
                   $(bytes-in-nice) / $(bytes-out-nice)
                 </td>
@@ -98,7 +98,7 @@
               </tr>
               $(elif refresh-timeout)
               <tr>
-                <td class="px-4 py-3 text-gray-500 dark:text-gray-400" data-i18n="lbl_refresh">Refresh Status</td>
+                <td class="px-4 py-3 text-gray-500 dark:text-gray-400" data-i18n="lbl_refresh">Perbarui Status</td>
                 <td class="px-4 py-3 text-right text-gray-700 dark:text-gray-300">$(refresh-timeout)</td>
               </tr>
               $(endif)
@@ -112,7 +112,7 @@
           class="w-full py-3 px-4 rounded-xl bg-lime-500 hover:bg-lime-400 text-gray-950 font-semibold transition-colors cursor-pointer"
           data-i18n="btn_logout"
         >
-          Keluar (Log out)
+          Keluar
         </button>
         $(endif)
       </form>

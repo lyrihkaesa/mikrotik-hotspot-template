@@ -5,8 +5,8 @@
   var I18N = {
     id: {
       login_prompt: 'Tolong masuk untuk menggunakan layanan internet hotspot',
-      trial_prefix: 'Tersedia Trial Gratis, ',
-      trial_link: 'klik disini',
+      trial_prefix: 'Tersedia uji coba gratis, ',
+      trial_link: 'klik di sini',
       tab_voucher: 'Voucher',
       tab_member: 'Anggota',
       ph_voucher: 'Kode Voucher',
@@ -15,32 +15,35 @@
       btn_login: 'Masuk',
       alogin_title: 'Anda sudah masuk',
       alogin_desc: 'Jika tidak otomatis dialihkan, klik ',
-      alogin_link: 'disini',
+      alogin_link: 'di sini',
       status_badge: 'Terhubung',
-      status_hi_trial: 'Halo, pengguna trial!',
+      status_hi_trial: 'Halo, pengguna uji coba!',
       status_hi_user: 'Halo, ',
       status_sub: 'Status koneksi hotspot aktif Anda saat ini.',
-      lbl_ip: 'IP Address',
-      lbl_mac: 'MAC Address',
-      lbl_bytes: 'Bytes Up / Down',
+      lbl_ip: 'Alamat IP',
+      lbl_mac: 'Alamat MAC',
+      lbl_bytes: 'Unggah / Unduh',
       lbl_uptime_left: 'Terhubung / Sisa',
       lbl_uptime: 'Terhubung',
       lbl_duration: 'Durasi Sesi',
       lbl_time_left: 'Sisa Waktu',
       lbl_status: 'Status',
-      lbl_refresh: 'Refresh Status',
+      lbl_refresh: 'Perbarui Status',
       advert_req: 'Iklan diperlukan',
-      btn_logout: 'Keluar (Log out)',
+      btn_logout: 'Keluar',
       logout_title: 'Anda telah keluar!',
       logout_sub: 'Ringkasan sesi hotspot Anda.',
-      lbl_username: 'Username',
+      lbl_username: 'Nama Pengguna',
       btn_relogin: 'Masuk Kembali',
       error_title: 'Terjadi Kesalahan Hotspot',
-      btn_back_login: 'Kembali ke Halaman Login',
+      btn_back_login: 'Kembali ke Halaman Masuk',
       radvert_title: 'Iklan Hotspot',
       radvert_desc_1: 'Jika tidak otomatis terbuka, buka ',
       radvert_link: 'halaman iklan',
       radvert_desc_2: ' secara manual.',
+      theme_light: 'Tema Terang',
+      theme_dark: 'Tema Gelap',
+      theme_system: 'Ikuti Sistem',
     },
     en: {
       login_prompt: 'Please log in to use the hotspot internet service',
@@ -61,7 +64,7 @@
       status_sub: 'Your active hotspot session details.',
       lbl_ip: 'IP Address',
       lbl_mac: 'MAC Address',
-      lbl_bytes: 'Bytes Up / Down',
+      lbl_bytes: 'Upload / Download',
       lbl_uptime_left: 'Connected / Left',
       lbl_uptime: 'Connected',
       lbl_duration: 'Session Time',
@@ -80,14 +83,30 @@
       radvert_desc_1: 'If nothing happens, open the ',
       radvert_link: 'advertisement page',
       radvert_desc_2: ' manually.',
+      theme_light: 'Light Theme',
+      theme_dark: 'Dark Theme',
+      theme_system: 'System Theme',
     },
   };
 
+  var ICONS = {
+    light:
+      '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+    dark:
+      '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+    system:
+      '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>',
+  };
+
+  var systemMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
   function getTheme() {
     try {
-      return localStorage.getItem(THEME_KEY) || 'dark';
+      var saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
+      return 'system';
     } catch (e) {
-      return 'dark';
+      return 'system';
     }
   }
 
@@ -100,21 +119,41 @@
     }
   }
 
-  function applyTheme(theme) {
+  function resolveIsDark(mode) {
+    if (mode === 'dark') return true;
+    if (mode === 'light') return false;
+    return systemMedia ? systemMedia.matches : true;
+  }
+
+  function updateThemeButtons(activeMode) {
+    var dict = I18N[getLang()] || I18N.id;
+    var modes = ['light', 'dark', 'system'];
+    for (var i = 0; i < modes.length; i++) {
+      var m = modes[i];
+      var btn = document.getElementById('hs-theme-' + m);
+      if (!btn) continue;
+      var active = m === activeMode;
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.title = dict['theme_' + m] || m;
+      btn.className =
+        'w-7 h-7 flex items-center justify-center rounded-md transition-colors cursor-pointer ' +
+        (active
+          ? 'bg-gray-200 text-lime-700 dark:bg-gray-700 dark:text-lime-400'
+          : 'text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-100');
+    }
+  }
+
+  function applyTheme(mode) {
     var root = document.documentElement;
-    if (theme === 'dark') {
+    if (resolveIsDark(mode)) {
       root.classList.add('dark');
     } else {
       root.classList.remove('dark');
     }
     try {
-      localStorage.setItem(THEME_KEY, theme);
+      localStorage.setItem(THEME_KEY, mode);
     } catch (e) {}
-    var btn = document.getElementById('hs-theme-btn');
-    if (btn) {
-      btn.textContent = theme === 'dark' ? '☀' : '☾';
-      btn.title = theme === 'dark' ? 'Light mode' : 'Dark mode';
-    }
+    updateThemeButtons(mode);
   }
 
   function applyLang(lang) {
@@ -144,6 +183,8 @@
 
     var lBtn = document.getElementById('hs-lang-btn');
     if (lBtn) lBtn.textContent = lang.toUpperCase();
+
+    updateThemeButtons(getTheme());
   }
 
   function mountControls() {
@@ -152,30 +193,43 @@
     wrap.id = 'hs-controls';
     wrap.className = 'fixed top-3 right-3 z-50 flex items-center gap-1.5';
 
+    // Language toggle
     var langBtn = document.createElement('button');
     langBtn.id = 'hs-lang-btn';
     langBtn.type = 'button';
     langBtn.className =
-      'px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-gray-300 bg-white/90 text-gray-800 hover:border-lime-500 dark:border-gray-700 dark:bg-gray-900/90 dark:text-gray-100 cursor-pointer transition-colors';
+      'h-8 px-2.5 rounded-lg text-xs font-semibold border border-gray-300 bg-white/90 text-gray-800 hover:border-lime-500 dark:border-gray-700 dark:bg-gray-900/90 dark:text-gray-100 cursor-pointer transition-colors';
     langBtn.addEventListener('click', function () {
       applyLang(getLang() === 'id' ? 'en' : 'id');
     });
 
-    var themeBtn = document.createElement('button');
-    themeBtn.id = 'hs-theme-btn';
-    themeBtn.type = 'button';
-    themeBtn.className =
-      'w-8 h-7 flex items-center justify-center rounded-lg text-sm border border-gray-300 bg-white/90 text-gray-800 hover:border-lime-500 dark:border-gray-700 dark:bg-gray-900/90 dark:text-gray-100 cursor-pointer transition-colors';
-    themeBtn.addEventListener('click', function () {
-      applyTheme(getTheme() === 'dark' ? 'light' : 'dark');
+    // Filament-style 3-way segmented theme switcher (Light / Dark / System)
+    var themeGroup = document.createElement('div');
+    themeGroup.className =
+      'flex items-center p-0.5 rounded-lg border border-gray-300 bg-white/90 dark:border-gray-700 dark:bg-gray-900/90';
+
+    ['light', 'dark', 'system'].forEach(function (mode) {
+      var btn = document.createElement('button');
+      btn.id = 'hs-theme-' + mode;
+      btn.type = 'button';
+      btn.innerHTML = ICONS[mode];
+      btn.addEventListener('click', function () {
+        applyTheme(mode);
+      });
+      themeGroup.appendChild(btn);
     });
 
     wrap.appendChild(langBtn);
-    wrap.appendChild(themeBtn);
+    wrap.appendChild(themeGroup);
     document.body.appendChild(wrap);
   }
 
-  // Expose helper so Alpine.js <template x-if> re-applies translations when switching tabs
+  if (systemMedia && systemMedia.addEventListener) {
+    systemMedia.addEventListener('change', function () {
+      if (getTheme() === 'system') applyTheme('system');
+    });
+  }
+
   window.hotspotApplyLang = function () {
     applyLang(getLang());
   };
