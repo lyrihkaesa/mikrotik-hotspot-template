@@ -76,3 +76,11 @@ mikrotik-hotspot-template/
 7. **Consistent UI & i18n**: Use Tailwind CSS v4 classes with light/dark/system support (`dark:...`) and `data-i18n` attributes (default HTML text must be natural **Indonesian**, translated via `src/js/hotspot-ui.js`).
 8. **Friendly errors in `src/errors.txt`**: Customize `$(error)` text inside `src/errors.txt`, never hardcode it in HTML.
 9. **Always run `npm run build`** after editing `src/` and confirm validation passes with 0 errors.
+
+## Reference Branch & RouterOS v6 vs v7 Compatibility
+
+- **Reference default template:** The unmodified stock MikroTik Hotspot template is preserved on git branch **`origin/default`** (useful if you ever need to compare or restore original files like `xml/*`, `errors.txt`, or `md5.js`).
+- **RouterOS v6 & v7 support:** All HTML templates, `$(...)` variables, `$(if)/$(elif)/$(else)/$(endif)`, `errors.txt`, `md5.js`, `xml/*`, `HTML Directory Override`, and Walled Garden commands work identically on **both v6 and v7**.
+- **Key difference (v6 vs v7):**
+  - `api.json` (Captive Portal API / RFC 8908) is a **RouterOS v7** feature (safely ignored on v6).
+  - Visual styling uses **Tailwind CSS v4** (modern CSS), which depends on the **client phone's browser** — not the RouterOS version. Modern browsers (2023+) render identically on both v6 and v7.

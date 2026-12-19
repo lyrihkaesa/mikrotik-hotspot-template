@@ -36,6 +36,7 @@ npm install
 npm run dev      # Buka MikroTik Hotspot Studio (live reload + simulator + panduan)
 npm run assets   # Konversi & kompres otomatis logo.* -> favicon.ico/150px & bg.* -> bg.webp
 npm run build    # Compile src/ -> dist/ (bersih, minified, siap upload ke MikroTik)
+npm run test     # Jalankan 8 pengujian otomatis terhadap dist/ (if/endif, CHAP/PAP, api.json, dll.)
 npm run preview  # Preview hasil akhir folder dist/ di dalam Studio sebelum upload
 ```
 
@@ -80,6 +81,7 @@ mikrotik-hotspot-template/
 │   ├── mikrotik-studio.js            # UI split-screen Studio + preset device & Show/Hide field
 │   ├── mikrotik-template.js          # Evaluator $(if)/$(elif)/$(else)/$(endif) + validator dist/
 │   ├── mikrotik-docs.js              # Kamus panduan 2 bahasa (ID/EN) termasuk CHAP vs PAP
+│   ├── test-hotspot.js               # 8 pengujian otomatis dist/ (`npm test`)
 │   └── generate-favicon.js           # Tool optimasi logo/background (`npm run assets`)
 ├── images/                           # Screenshot README & gambar dokumentasi
 ├── .agents/skills/
@@ -118,21 +120,36 @@ File sumber mentah `logo.*` / `bg.*` / `background.*` (kecuali `bg.webp`) otomat
 - **HTTP PAP (Tanpa CHAP):** Password dikirim langsung tanpa di-hash (jika *HTTP CHAP* dimatikan di Server Profile). Form tab **Voucher** di `login.html` sudah mendukung **keduanya**.
 
 ### 5. Cara Pasang ke MikroTik
-1. Jalankan `npm run build` (pastikan validasi lulus tanpa error).
+1. Jalankan `npm run build` dan `npm test` (pastikan lulus tanpa error).
 2. Upload folder `dist/` ke **Winbox → Files** (mis. rename jadi `hotspot-custom`).
 3. Buka **IP → Hotspot → Server Profiles → pilih profil → tab General**.
 4. Isi **HTML Directory Override** dengan `flash/hotspot-custom` (agar template bawaan `flash/hotspot` tetap aman sebagai fallback).
+   - Atau lewat **Terminal RouterOS**:
+     ```routeros
+     /ip hotspot profile set [find name=hsprof1] html-directory-override=hotspot-custom
+     ```
+   - Jika ingin reset ke template bawaan pabrik:
+     ```routeros
+     /ip hotspot reset-html <nama-hotspot>
+     ```
 5. *(Tips)* Pada **IP → Hotspot → Servers → `Address Pool`**, disarankan set ke **`none`** agar **IP DHCP = IP Hotspot**.
+6. *(Walled Garden)* Jika ada domain eksternal yang ingin tetap bisa diakses sebelum login:
+   ```routeros
+   /ip hotspot walled-garden add dst-host=domain-tujuan.com action=allow
+   ```
 
 ![HTML Directory Override](./images/01-hotspot-server-profile.png)
 
-### 6. Validasi Otomatis Saat `npm run build`
-- Mengecek kelengkapan seluruh file wajib RouterOS di `dist/`.
-- Mengecek keseimbangan blok `$(if ...)` / `$(endif)` di semua file HTML.
-- Memperingatkan URL eksternal/CDN (karena user sebelum login belum punya internet).
-- Menampilkan laporan ukuran total `dist/` (target hemat < 250 KB; saat ini **~146 KB**).
+### 6. Validasi Otomatis (`npm run build` & `npm test`)
+- **Laporan berwarna saat `npm run build`:** mengecek kelengkapan file wajib RouterOS, keseimbangan `$(if)`/`$(endif)`, ukuran `dist/` (target < 250 KB; saat ini **~147 KB**), dan peringatan URL eksternal lengkap dengan **perintah Terminal Walled Garden**.
+- **`npm test` (8 pengujian otomatis):** validasi ketat `$(if)/$(elif)/$(else)/$(endif)`, 6 halaman × 6 skenario mock (**0 sisa tag `$(...)`**), kompatibilitas **CHAP & HTTP PAP**, `api.json` valid JSON, `errors.txt` lengkap, dan **0 kode Studio bocor ke `dist/`**.
 
-### 7. Agent Skills (Panduan AI Assistant)
+### 7. Kompatibilitas RouterOS v6 vs v7 & Branch Referensi
+- **RouterOS v6 & v7:** Seluruh halaman HTML, variabel `$(...)`, `$(if)/$(elif)/$(else)/$(endif)`, `errors.txt`, `md5.js`, `xml/*`, `HTML Directory Override`, dan perintah Walled Garden **bekerja sama di v6 maupun v7**.
+- **Perbedaan utama:** `api.json` (*Captive Portal API / RFC 8908*) adalah fitur **RouterOS v7** (di v6 otomatis diabaikan dan tetap aman disimpan). Tampilan Tailwind CSS v4 bergantung pada browser HP user, bukan versi RouterOS.
+- **Branch referensi bawaan:** File hotspot asli default MikroTik disimpan di branch **`origin/default`** untuk perbandingan atau restore file standar.
+
+### 8. Agent Skills (Panduan AI Assistant)
 Repo ini menyediakan **2 Agent Skill** di folder `.agents/skills/` (otomatis terdeteksi oleh AI — cukup panggil lewat bahasa natural, bukan slash command `/`):
 | Skill | Kapan Dipakai | Alur |
 | --- | --- | --- |
@@ -153,6 +170,7 @@ npm install
 npm run dev      # Open MikroTik Hotspot Studio (live reload + mock simulator + docs)
 npm run assets   # Auto-convert & compress logo.* -> favicon.ico/150px & bg.* -> bg.webp
 npm run build    # Compile src/ -> dist/ (clean, minified, RouterOS-ready)
+npm run test     # Run 8 automated tests against dist/ (if/endif, CHAP/PAP, api.json, etc.)
 npm run preview  # Preview the exact compiled dist/ bundle inside Studio
 ```
 
@@ -163,11 +181,12 @@ npm run preview  # Preview the exact compiled dist/ bundle inside Studio
 - **Indonesian `errors.txt`:** Friendly localized RouterOS error messages following official best practice.
 - **Automatic Asset Optimization & Build Validation:** Raw `logo.*`/`bg.*` sources are excluded from `dist/`, keeping the final upload bundle around **~146 KB**.
 
-### 3. Deployment
-1. Run `npm run build`.
+### 3. Deployment & RouterOS v6/v7 Compatibility
+1. Run `npm run build && npm test`.
 2. Upload `dist/` to **Winbox → Files** (e.g., rename to `hotspot-custom`).
-3. Set **HTML Directory Override** under **IP → Hotspot → Server Profiles → General** to `flash/hotspot-custom`.
-4. Refer to official MikroTik docs: <https://manual.mikrotik.com/docs/authentication-authorization-accounting/hotspot-captive-portal/>
+3. Set **HTML Directory Override** under **IP → Hotspot → Server Profiles → General** to `flash/hotspot-custom` (or via Terminal: `/ip hotspot profile set [find name=hsprof1] html-directory-override=hotspot-custom`).
+4. **RouterOS v6 & v7:** All HTML templates, variables, conditionals, `errors.txt`, `md5.js`, `xml/*`, and Walled Garden work on **both v6 and v7**. `api.json` (RFC 8908) is **v7-only** (safely ignored on v6). Unmodified stock MikroTik files are stored on branch **`origin/default`**.
+5. Official MikroTik docs: <https://manual.mikrotik.com/docs/authentication-authorization-accounting/hotspot-captive-portal/>
 
 ### 4. Agent Skills
 - [`mikrotik-hotspot-template`](./.agents/skills/mikrotik-hotspot-template/SKILL.md) — For this Vite + Tailwind CSS v4 repo (`src/` → Studio preview → `npm run build` → `dist/`).

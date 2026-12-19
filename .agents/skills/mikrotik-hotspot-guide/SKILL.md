@@ -149,6 +149,12 @@ $(endif)
 - [ ] Click-to-copy buttons include a `document.execCommand('copy')` fallback (for plain HTTP portals).
 - [ ] Plain-language explanation given at the end: **how to preview** + **which folder to upload to Winbox**.
 
+## Reference Branch & RouterOS v6 vs v7
+
+- **Stock MikroTik reference:** If working inside this repository, the untouched default MikroTik Hotspot files are kept on branch **`origin/default`** for easy comparison.
+- **RouterOS v6 vs v7:** Almost everything (`login.html`–`rlogin.html`, `$(...)` variables, `$(if)/$(elif)/$(else)/$(endif)`, `errors.txt`, `md5.js`, `xml/*`, `HTML Directory Override`, and Walled Garden commands) works identically on **both v6 and v7**.
+- **Main difference:** `api.json` (Captive Portal API / RFC 8908) is **RouterOS v7 only**; v6 safely ignores it. (Tip: for plain HTML/CSS targeting very old phones, avoid cutting-edge CSS features like `oklch()`/`color-mix()`.)
+
 ---
 
 ## 7. Step-by-Step Deployment (Winbox)
