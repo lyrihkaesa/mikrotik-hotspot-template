@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,20 +8,24 @@
     <meta http-equiv="expires" content="-1" />
     <title>Pondok Mbodo Hotspot - Redirect</title>
     <link href="./css/output.css" rel="stylesheet" />
+    <script src="./js/hotspot-ui.js"></script>
     <script>
       function startClock() {
-          $(if popup == 'true')
-          open('$(link-status)', 'hotspot_status', 'toolbar=0,location=0,directories=0,status=0,menubars=0,resizable=1,width=290,height=200');
-      $(endif)
-      location.href = unescape('$(link-redirect-esc)');
+        $(if popup == 'true')
+        open('$(link-status)', 'hotspot_status', 'toolbar=0,location=0,directories=0,status=0,menubars=0,resizable=1,width=290,height=200');
+        $(endif)
+        location.href = unescape('$(link-redirect-esc)');
       }
     </script>
   </head>
 
-  <body onLoad="startClock()" class="bg-gray-950">
-    <div class="flex items-center flex-col justify-center h-screen">
-      <h1 class="text-gray-200 text-lg">Anda sudah masuk</h1>
-      <p class="text-gray-400">Jika tidak berhasil, klik <a class="text-lime-400" href="$(link-redirect)">disini</a></p>
+  <body onLoad="startClock()" class="bg-gray-100 text-gray-900 dark:bg-gray-950 dark:text-gray-200 transition-colors">
+    <div class="flex items-center flex-col justify-center min-h-screen p-4 text-center space-y-2">
+      <h1 class="text-gray-900 dark:text-gray-100 text-lg font-semibold" data-i18n="alogin_title">Anda sudah masuk</h1>
+      <p class="text-gray-600 dark:text-gray-400 text-sm">
+        <span data-i18n="alogin_desc">Jika tidak otomatis dialihkan, klik </span>
+        <a class="text-lime-600 dark:text-lime-400 font-medium hover:underline" href="$(link-redirect)" data-i18n="alogin_link">disini</a>
+      </p>
     </div>
   </body>
 </html>

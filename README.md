@@ -1,47 +1,126 @@
-# Mikrotik Hotspot Template
+# MikroTik Hotspot Template (Vite + Tailwind CSS v4)
 
-Ini adalah project yang saya buat untuk belajar memodifikasi template hostpot mikrotik dengan tailwind css.
+> **🇮🇩 Bahasa Indonesia** &nbsp;|&nbsp; [🇬🇧 English](#-english)
 
-Default Hotspot Template berada pada branch `default` cek [disini](https://github.com/lyrihkaesa/mikrotik-hotspot-template/tree/default).
+Tooling & template hotspot MikroTik berbasis **Vite + Tailwind CSS v4** lengkap dengan:
+- **MikroTik Hotspot Studio** (*split-screen*: panel setting + panduan di kiri, live preview **Desktop / Tablet / Android** di kanan)
+- **Simulator variabel `$(...)`** via `mock/mikrotik.json` tanpa perlu router fisik
+- **Template multi-bahasa (ID default / EN)** & **Dark / Light Mode** 100% offline (`src/js/hotspot-ui.js`)
+- **Semua halaman UI konsisten Tailwind CSS v4** (`login`, `alogin`, `status`, `logout`, `error`, `radvert`)
+- **Validasi otomatis best practice MikroTik** saat build ke `dist/`
 
-Untuk template yang lain kemungkinan akan saya taruh di beda-beda branch. Untuk sekarang:
+---
 
-- `main` = `tailwind-3/pondokmbodo`
+## 🇮🇩 Bahasa Indonesia
 
-## Cara memasang templatenya
+### 1. Mulai Cepat
+```bash
+npm install
+npm run dev      # Buka Studio (setting & panduan di kiri, preview Desktop/Tablet/Android di kanan)
+npm run build    # Compile src/ -> dist/ (bersih, minified, siap upload ke MikroTik)
+npm run preview  # Preview hasil akhir folder dist/ di dalam Studio sebelum upload
+```
+Fitur di **MikroTik Hotspot Studio** (`dev` & `preview`):
+- **Sidebar Kiri:** Pilih halaman template, ganti skenario simulasi (`normal`, `error`, `no-trial`, `no-chap`, `trial-active`, `advert`), ganti bahasa panduan **`ID` / `EN`**, serta baca 3 tab dokumentasi (**Halaman**, **Semua File**, dan **Variabel `$(...)`** yang bisa diklik untuk menyalin).
+- **Stage Kanan:** Preview murni di dalam iframe dengan switch ukuran **Desktop (`100%`)**, **Tablet (`768 × 960`)**, dan **Android (`390 × 844`)**, tombol reload, dan buka di tab baru.
 
-Buka Hotspot Server Profile pada `IP` > `Hotspot` > Tap `Server Profile` > Pilih profile hotspot, misal: `hsprof1` > Tap `General` > Silahkan masukan direktori/folder dari template hostspot yang sudah anda unduh pada `HTML Directory Override`.
+> Studio, panduan, dan data mock **tidak pernah ikut masuk ke folder `dist/`**.
+
+### 2. Multi-Bahasa & Dark / Light Mode (di Template Asli)
+Setiap halaman UI hotspot sudah dilengkapi [src/js/hotspot-ui.js](src/js/hotspot-ui.js) (~6.4 KB, 100% offline):
+- **Bahasa:** Default **`id`** (Bahasa Indonesia), user bisa pindah ke **`en`** (English) lewat tombol di pojok kanan atas. Pilihan tersimpan di `localStorage` (`hotspot_lang`).
+- **Tema:** Default **`dark`**, user bisa pindah ke **`light`** lewat tombol **`☀`/`☾`** di pojok kanan atas. Pilihan tersimpan di `localStorage` (`hotspot_theme`).
+- Menggunakan Tailwind CSS v4 class-based dark mode (`@custom-variant dark (&:where(.dark, .dark *));` di `src/css/input.css`).
+
+### 3. Struktur Folder
+| Path | Fungsi |
+|---|---|
+| `src/` | Kode sumber template hotspot (HTML, `src/css/input.css`, `src/js/hotspot-ui.js`, Alpine.js lokal, gambar, `xml/*`, `errors.txt`, `api.json`, `md5.js`) |
+| `dist/` | Hasil compile siap **drag & drop** ke Winbox → `Files` (tanpa file sampah & tanpa hash nama file) |
+| `mock/mikrotik.json` | Nilai default & skenario variabel `$(...)` untuk simulasi dev/preview |
+| `scripts/` | Plugin Vite (`vite-plugin-mikrotik.js`), renderer & validator (`mikrotik-template.js`), Studio UI (`mikrotik-studio.js`), dan kamus panduan (`mikrotik-docs.js`) |
+
+### 4. Penjelasan File Template MikroTik
+| File | Kapan Ditampilkan / Fungsi |
+|---|---|
+| `login.html` | Halaman login utama saat user belum terautentikasi (captive portal). |
+| `alogin.html` | Halaman redirect sesaat setelah login berhasil + membuka popup `status.html`. |
+| `status.html` | Dashboard sesi aktif (IP, bytes up/down, durasi, sisa waktu, tombol logout). |
+| `logout.html` | Ringkasan sesi setelah user menekan tombol logout. |
+| `error.html` | Halaman error sistem/fatal hotspot (`$(error)`). |
+| `radvert.html` | Halaman redirect/popup iklan (advertisement). |
+| `redirect.html` | File redirect HTTP internal RouterOS (umumnya tidak perlu diubah desainnya). |
+| `rlogin.html` | File redirect login internal RouterOS (umumnya tidak perlu diubah desainnya). |
+| `errors.txt` | Daftar pesan error MikroTik (bisa diterjemahkan ke Bahasa Indonesia). |
+| `md5.js` | Library MD5 lokal untuk autentikasi CHAP di `login.html`. **Wajib ada.** |
+| `api.json` | Respon Captive Portal API (RFC 8908) untuk perangkat modern. |
+| `xml/*` | Template WISPr XML untuk login otomatis aplikasi hotspot. |
+
+### 5. Variabel `$(...)` yang Paling Sering Dipakai
+| Kategori | Variabel | Fungsi |
+|---|---|---|
+| **Link** | `$(link-login)`, `$(link-login-only)`, `$(link-logout)`, `$(link-status)`, `$(link-orig)`, `$(link-redirect)`, `$(link-advert)` | URL aksi & navigasi dari RouterOS |
+| **Klien** | `$(username)`, `$(ip)`, `$(mac)`, `$(mac-esc)`, `$(hostname)`, `$(trial)` | Info perangkat & status trial |
+| **Sesi** | `$(uptime)`, `$(session-time-left)`, `$(bytes-in-nice)`, `$(bytes-out-nice)`, `$(refresh-timeout)`, `$(refresh-timeout-secs)` | Statistik & batas waktu/kuota |
+| **Auth/Error** | `$(chap-id)`, `$(chap-challenge)`, `$(error)`, `$(popup)` | Hash MD5 CHAP, pesan error, status popup |
+| **Modifier** | `*-esc` (mis. `$(link-orig-esc)`) | URL-encode agar aman di link / JavaScript |
+| **Kondisional** | `$(if cond)...$(elif cond)...$(else)...$(endif)` | Percabangan logika langsung di HTML RouterOS |
+
+### 6. Cara Pasang ke MikroTik
+1. Jalankan `npm run build`.
+2. Upload seluruh folder `dist/` ke **Winbox → Files** (mis. rename menjadi `hotspot-custom`).
+3. Buka **IP → Hotspot → Server Profiles → pilih profil → tab General**.
+4. Isi **HTML Directory Override** dengan nama folder yang di-upload (contoh: `flash/hotspot-custom`). Disarankan menggunakan *HTML Directory Override* agar template bawaan `flash/hotspot` tetap aman sebagai fallback.
 
 ![HTML Directory Override](./images/01-hotspot-server-profile.png)
 
-Okay penjelasannya gini:
+### 7. Validasi Otomatis Saat `npm run build`
+- Mengecek seluruh file wajib MikroTik ada di `dist/`.
+- Mengecek keseimbangan blok `$(if ...)` / `$(endif)` di semua file HTML.
+- Mendeteksi URL eksternal/CDN (user sebelum login belum memiliki akses internet).
+- Menampilkan laporan ukuran total `dist/` agar flash storage router tidak penuh.
 
-Saya tidak mengubah pada `HTML Directory` itu karena default template hotspot mikrotik itu berada pada direcotry `flash/hostspot`, jika template hostpot saya yang berada di direkotry `flash/src` tidak ada maka defaultnya akan menggunakan template hostpot mikrotik itu sendiri, jadi saya lebih memilih menggunakan `HTML Directory Override` daripada mengganti `HTML Directory`. Anda dapat membacanya disini: <https://wiki.mikrotik.com/Manual:Customizing_Hotspot#HTML_customizations>
+---
 
-Informasi tambahan `src` ini yaa `source` kode sumber dari template hotspot yang saya buat, kenapa saya pisah ke folder `src` supaya tinggal `drag and drop` langsung di `Files` pada `Winbox` tanpa harus menghapus beberapa file yang tidak terpakai seperti:
+## 🇬🇧 English
 
-- README.md
-- .git
-- .gitignore
-- dsb.
+### 1. Quick Start
+```bash
+npm install
+npm run dev      # Open Studio (settings & docs on left, Desktop/Tablet/Android preview on right)
+npm run build    # Compile src/ -> dist/ (clean, minified, RouterOS-ready)
+npm run preview  # Preview the final dist/ bundle in Studio before uploading to the router
+```
+Features in **MikroTik Hotspot Studio** (`dev` & `preview`):
+- **Left Sidebar:** Switch template pages, switch mock scenarios (`normal`, `error`, `no-trial`, `no-chap`, `trial-active`, `advert`), toggle docs language **`ID` / `EN`**, and browse 3 reference tabs (**This Page**, **All Files**, and click-to-copy **`$(...)` Variables**).
+- **Right Stage:** Clean iframe preview with **Desktop (`100%`)**, **Tablet (`768 × 960`)**, and **Android (`390 × 844`)** device presets, reload, and open-in-new-tab buttons.
 
-Dimana file diatas tidak diperlukan malahan membuat **storage flash pada mikrotik kita PENUH**.
+> The Studio UI, docs, and mock data are **never included in `dist/`**.
 
-## Gambaran `tailwind-3/pondokmbodo`
+### 2. Multi-Language & Dark / Light Mode (Built into Template)
+All hotspot UI pages include [src/js/hotspot-ui.js](src/js/hotspot-ui.js) (~6.4 KB, 100% offline):
+- **Language:** Defaults to **`id`** (Indonesian), users can toggle to **`en`** (English) via the top-right pill button. Persisted in `localStorage` (`hotspot_lang`).
+- **Theme:** Defaults to **`dark`**, users can toggle to **`light`** via the top-right **`☀`/`☾`** button. Persisted in `localStorage` (`hotspot_theme`).
+- Powered by Tailwind CSS v4 class-based dark mode (`@custom-variant dark (&:where(.dark, .dark *));` in `src/css/input.css`).
 
-Yang sudah dimodifikasi:
+### 3. Project Structure
+| Path | Purpose |
+|---|---|
+| `src/` | Hotspot template source files (HTML, `src/css/input.css`, `src/js/hotspot-ui.js`, bundled Alpine.js, images, `xml/*`, `errors.txt`, `api.json`, `md5.js`) |
+| `dist/` | Compiled output ready to **drag & drop** into Winbox → `Files` (no dev clutter, no hashed filenames) |
+| `mock/mikrotik.json` | Default values & scenario overrides for `$(...)` simulation |
+| `scripts/` | Vite plugin (`vite-plugin-mikrotik.js`), renderer & validator (`mikrotik-template.js`), Studio UI (`mikrotik-studio.js`), and bilingual docs (`mikrotik-docs.js`) |
 
-- [x] Login Voucher
-- [x] Login Member (Anggota)
-- [ ] Login Trial
-- [x] Login Redirect
-- [x] Logout
-- [ ] Status
+### 4. Deploying to MikroTik
+1. Run `npm run build`.
+2. Upload the `dist/` folder to **Winbox → Files** (e.g. rename it to `hotspot-custom`).
+3. Go to **IP → Hotspot → Server Profiles → select profile → General tab**.
+4. Set **HTML Directory Override** to your uploaded folder (e.g. `flash/hotspot-custom`). Using *HTML Directory Override* keeps the default `flash/hotspot` intact as a fallback.
 
-| Login Voucher                                   | Login Member                                  |
-| ----------------------------------------------- | --------------------------------------------- |
-| ![Login Voucher](./images/02-login-voucher.jpg) | ![Login Member](./images/03-login-member.jpg) |
+### 5. Automatic Checks on `npm run build`
+- Verifies all required MikroTik files exist in `dist/`.
+- Checks balanced `$(if ...)` / `$(endif)` conditionals across all HTML files.
+- Warns about external CDN URLs (unauthenticated hotspot clients have no internet access).
+- Prints total `dist/` size to help stay within router flash limits.
 
-| Login Redirect                                    | Logout                            |
-| ------------------------------------------------- | --------------------------------- |
-| ![Login Redirect](./images/04-login-redirect.jpg) | ![Logout](./images/05-logout.jpg) |
+Referensi resmi / Official docs: <https://manual.mikrotik.com/docs/authentication-authorization-accounting/hotspot-captive-portal/>

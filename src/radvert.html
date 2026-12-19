@@ -1,40 +1,44 @@
-<html>
-<head>
-<meta http-equiv="refresh" content="2; url=$(link-orig)">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />   
-<meta http-equiv="pragma" content="no-cache">
-<meta http-equiv="expires" content="-1">
-<title>Internet hotspot - Advertisement</title>
-<link rel="stylesheet" href="css/style.css">
-<script>
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta http-equiv="refresh" content="2; url=$(link-orig)" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="pragma" content="no-cache" />
+    <meta http-equiv="expires" content="-1" />
+    <title>Pondok Mbodo Hotspot - Advertisement</title>
+    <link href="./css/output.css" rel="stylesheet" />
+    <script src="./js/hotspot-ui.js"></script>
+    <script>
+      var popup = '';
+      function openOrig() {
+        if (window.focus) popup.focus();
+        location.href = unescape('$(link-orig-esc)');
+      }
+      function openAd() {
+        location.href = unescape('$(link-redirect-esc)');
+      }
+      function openAdvert() {
+        if (window.name != 'hotspot_advert') {
+          popup = open('$(link-redirect)', 'hotspot_advert', '');
+          setTimeout('openOrig()', 1000);
+          return;
+        }
+        setTimeout('openAd()', 1000);
+      }
+    </script>
+  </head>
 
-    var popup = '';
-    function openOrig() {
-	if (window.focus) popup.focus();
-	location.href = unescape('$(link-orig-esc)');
-    }
-    function openAd() {
-	location.href = unescape('$(link-redirect-esc)');
-    }
-    function openAdvert() {
-	if (window.name != 'hotspot_advert') {
-		popup = open('$(link-redirect)', 'hotspot_advert', '');
-		setTimeout("openOrig()", 1000);
-		return;
-	}
-	setTimeout("openAd()", 1000);
-    }
-</script>
-</head>
-<body onLoad="openAdvert()">
-    <div class="ie-fixMinHeight">
-        <div class="main">
-            <div class="wrap">
-                <h1>Advertisement</h1>
-                <p class="info">If nothing happens, open <a href="$(link-redirect)" target="hotspot_advert">advertisement</a> manually.</p>
-            </div>
-        </div>
-    </div>
-</body>
+  <body onLoad="openAdvert()" class="bg-gray-100 text-gray-900 dark:bg-gray-950 dark:text-gray-200 min-h-screen flex items-center justify-center p-4 transition-colors">
+    <main class="w-full max-w-md bg-white dark:bg-gray-900/70 border border-gray-200 dark:border-gray-800 rounded-xl p-6 text-center space-y-3 shadow-sm dark:shadow-none">
+      <h1 class="text-lg font-semibold text-gray-900 dark:text-white" data-i18n="radvert_title">Iklan Hotspot</h1>
+      <p class="text-sm text-gray-600 dark:text-gray-400">
+        <span data-i18n="radvert_desc_1">Jika tidak otomatis terbuka, buka </span>
+        <a class="text-lime-600 dark:text-lime-400 hover:underline font-medium" href="$(link-redirect)" target="hotspot_advert" data-i18n="radvert_link">
+          halaman iklan
+        </a>
+        <span data-i18n="radvert_desc_2"> secara manual.</span>
+      </p>
+    </main>
+  </body>
 </html>

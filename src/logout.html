@@ -1,4 +1,5 @@
-<html>
+<!DOCTYPE html>
+<html lang="id">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -6,6 +7,7 @@
     <meta http-equiv="expires" content="-1" />
     <title>Pondok Mbodo Hotspot - Log out</title>
     <link href="./css/output.css" rel="stylesheet" />
+    <script src="./js/hotspot-ui.js"></script>
     <script>
       function openLogin() {
         if (window.name != 'hotspot_logout') return true;
@@ -16,44 +18,56 @@
     </script>
   </head>
 
-  <body class="bg-gray-950 text-gray-300">
-    <div class="flex flex-col space-y-4 p-4">
-      <h1 class="font-medium text-lg">Anda telah keluar!</h1>
-      <div class="border rounded-lg overflow-hidden border-gray-900">
-        <table class="min-w-full divide-y divide-gray-900">
-          <tbody class="divide-y divide-gray-900">
+  <body class="bg-gray-100 text-gray-900 dark:bg-gray-950 dark:text-gray-200 min-h-screen flex items-center justify-center p-4 transition-colors">
+    <main class="w-full max-w-md space-y-5">
+      <div class="text-center space-y-1">
+        <h1 class="text-xl font-semibold text-gray-900 dark:text-white" data-i18n="logout_title">Anda telah keluar!</h1>
+        <p class="text-sm text-gray-600 dark:text-gray-400" data-i18n="logout_sub">Ringkasan sesi hotspot Anda.</p>
+      </div>
+
+      <div class="bg-white dark:bg-gray-900/70 border border-gray-200 dark:border-gray-800 rounded-xl overflow-hidden shadow-sm dark:shadow-none">
+        <table class="w-full text-sm">
+          <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
             <tr>
-              <td>Username</td>
-              <td>$(username)</td>
+              <td class="px-4 py-3 text-gray-500 dark:text-gray-400" data-i18n="lbl_username">Username</td>
+              <td class="px-4 py-3 text-right font-medium text-gray-900 dark:text-gray-100">$(username)</td>
             </tr>
             <tr>
-              <td>IP address</td>
-              <td>$(ip)</td>
+              <td class="px-4 py-3 text-gray-500 dark:text-gray-400" data-i18n="lbl_ip">IP Address</td>
+              <td class="px-4 py-3 text-right font-mono text-gray-900 dark:text-gray-100">$(ip)</td>
             </tr>
             <tr>
-              <td>MAC address</td>
-              <td>$(mac)</td>
+              <td class="px-4 py-3 text-gray-500 dark:text-gray-400" data-i18n="lbl_mac">MAC Address</td>
+              <td class="px-4 py-3 text-right font-mono text-gray-900 dark:text-gray-100">$(mac)</td>
             </tr>
             <tr>
-              <td>Session time</td>
-              <td>$(uptime)</td>
+              <td class="px-4 py-3 text-gray-500 dark:text-gray-400" data-i18n="lbl_duration">Durasi Sesi</td>
+              <td class="px-4 py-3 text-right font-medium text-gray-900 dark:text-gray-100">$(uptime)</td>
             </tr>
             $(if session-time-left)
             <tr>
-              <td>Time left</td>
-              <td>$(session-time-left)</td>
+              <td class="px-4 py-3 text-gray-500 dark:text-gray-400" data-i18n="lbl_time_left">Sisa Waktu</td>
+              <td class="px-4 py-3 text-right font-medium text-lime-600 dark:text-lime-400">$(session-time-left)</td>
             </tr>
             $(endif)
             <tr>
-              <td>Bytes up / down:</td>
-              <td>$(bytes-in-nice) / $(bytes-out-nice)</td>
+              <td class="px-4 py-3 text-gray-500 dark:text-gray-400" data-i18n="lbl_bytes">Bytes Up / Down</td>
+              <td class="px-4 py-3 text-right font-medium text-gray-900 dark:text-gray-100">
+                $(bytes-in-nice) / $(bytes-out-nice)
+              </td>
             </tr>
           </tbody>
         </table>
       </div>
+
       <form action="$(link-login)" name="login" onSubmit="return openLogin()">
-        <input class="bg-lime-400 hover:bg-lime-500 text-white font-semibold py-3 w-full rounded-lg cursor-pointer" type="submit" value="Masuk" />
+        <input
+          class="bg-lime-500 hover:bg-lime-400 text-gray-950 font-semibold py-3 w-full rounded-xl cursor-pointer transition-colors"
+          type="submit"
+          value="Masuk Kembali"
+          data-i18n-value="btn_relogin"
+        />
       </form>
-    </div>
+    </main>
   </body>
 </html>

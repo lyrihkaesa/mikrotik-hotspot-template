@@ -1,8 +1,13 @@
 {
+  "type": "module",
   "scripts": {
-    "dev": "npx tailwindcss -i ./css/input.css -o ./src/css/output.css --watch"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
   },
   "devDependencies": {
-    "tailwindcss": "^3.4.17"
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.4"
   }
 }

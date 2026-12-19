@@ -1,0 +1,91 @@
+{
+  "defaultScenario": "normal",
+  "defaults": {
+    "hostname": "hotspot.pondokmbodo.local",
+    "location-id": "pondok-mbodo-01",
+    "location-name": "Pondok Mbodo Hotspot",
+    "username": "vcr-98421",
+    "ip": "10.10.10.25",
+    "mac": "AA:BB:CC:DD:EE:FF",
+    "mac-esc": "AA%3ABB%3ACC%3ADD%3AEE%3AFF",
+    "link-login": "login.html",
+    "link-login-only": "login.html",
+    "link-logout": "logout.html",
+    "link-status": "status.html",
+    "link-advert": "radvert.html",
+    "link-orig": "alogin.html",
+    "link-orig-esc": "alogin.html",
+    "link-redirect": "status.html",
+    "link-redirect-esc": "status.html",
+    "chap-id": "\\371",
+    "chap-challenge": "\\123\\234\\345",
+    "trial": "yes",
+    "error": "",
+    "login-by": "http-pap",
+    "login-by-mac": "no",
+    "uptime": "1h 23m 45s",
+    "session-time-left": "4h 36m 15s",
+    "bytes-in-nice": "148.2 MiB",
+    "bytes-out-nice": "24.6 MiB",
+    "refresh-timeout": "1m",
+    "refresh-timeout-secs": "60",
+    "popup": "false",
+    "blocked": "no",
+    "advert-pending": "no",
+    "http-status": "200",
+    "http-header": "Location"
+  },
+  "scenarios": {
+    "normal": {
+      "label": "Normal (Trial + CHAP)",
+      "vars": {
+        "error": "",
+        "trial": "yes",
+        "chap-id": "\\371",
+        "login-by": "http-pap",
+        "blocked": "no",
+        "advert-pending": "no"
+      }
+    },
+    "error": {
+      "label": "Login Error",
+      "vars": {
+        "error": "Invalid username or password (kode voucher salah atau kadaluarsa)",
+        "trial": "yes"
+      }
+    },
+    "no-trial": {
+      "label": "Tanpa Trial",
+      "vars": {
+        "error": "",
+        "trial": "no"
+      }
+    },
+    "no-chap": {
+      "label": "Tanpa CHAP (PAP)",
+      "vars": {
+        "error": "",
+        "chap-id": "",
+        "chap-challenge": ""
+      }
+    },
+    "trial-active": {
+      "label": "Status: User Trial",
+      "vars": {
+        "username": "T-AA:BB:CC:DD:EE:FF",
+        "login-by": "trial",
+        "session-time-left": "12m 30s",
+        "uptime": "2m 30s",
+        "bytes-in-nice": "18.4 MiB",
+        "bytes-out-nice": "3.1 MiB"
+      }
+    },
+    "advert": {
+      "label": "Status: Advert Pending",
+      "vars": {
+        "advert-pending": "yes",
+        "blocked": "yes"
+      }
+    }
+  }
+}

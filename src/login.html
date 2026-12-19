@@ -8,15 +8,17 @@
     <title>Pondok Mbodo Hotspot - Login</title>
     <link rel="preload" type="image/x-icon" href="/favicon.ico" as="icon" />
     <link href="./css/output.css" rel="stylesheet" />
+    <script src="./js/hotspot-ui.js"></script>
     <script defer src="./js/alpine-3.14.8/cdn.min.js"></script>
   </head>
 
   <body
-    class="bg-gray-950"
+    class="bg-gray-100 text-gray-900 dark:bg-gray-950 dark:text-gray-100 min-h-screen transition-colors"
     x-data="{ 
       tab: 'voucher', 
       focusInput() { 
         setTimeout(() => { 
+          if (window.hotspotApplyLang) window.hotspotApplyLang();
           const input = this.tab === 'voucher' ? document.getElementById('form-voucher') : document.getElementById('form-username'); 
           if (input) input.focus(); 
         }, 50); 
@@ -56,26 +58,28 @@
       <div class="flex items-center flex-col">
         <img src="./img/favicon-150x150.png" alt="Logo Pondok Mbodo" />
 
-        <p class="text-gray-400 text-center py-4">
-          $(if error == "")Tolong Masuk untuk menggunakan layanan internet hotspot $(if trial == 'yes')<br />Tersedia Trial Gratis,
-          <a class="text-lime-400" href="$(link-login-only)?dst=$(link-orig-esc)&amp;username=T-$(mac-esc)">klik disini</a>.$(endif) $(endif)
+        <p class="text-gray-600 dark:text-gray-400 text-center py-4">
+          $(if error == "")<span data-i18n="login_prompt">Tolong masuk untuk menggunakan layanan internet hotspot</span> $(if trial == 'yes')<br /><span data-i18n="trial_prefix">Tersedia Trial Gratis, </span>
+          <a class="text-lime-600 dark:text-lime-400 font-medium hover:underline" href="$(link-login-only)?dst=$(link-orig-esc)&amp;username=T-$(mac-esc)" data-i18n="trial_link">klik disini</a>.$(endif) $(endif)
         </p>
         $(if error)
-        <p class="text-red-500 text-center pt-2">$(error)</p>
+        <p class="text-red-600 dark:text-red-500 text-center pt-2">$(error)</p>
         $(endif)
 
-        <div class="relative z-0 w-full max-w-md flex border rounded-xl overflow-hidden border-gray-900">
+        <div class="relative z-0 w-full max-w-md flex border rounded-xl overflow-hidden border-gray-300 dark:border-gray-900">
           <button
-            class="px-4 py-2 w-full text-white"
-            :class="tab === 'voucher' ? 'bg-lime-500 hover:bg-lime-400' : 'bg-gray-800 hover:bg-gray-700'"
+            class="px-4 py-2 w-full font-medium transition-colors cursor-pointer"
+            :class="tab === 'voucher' ? 'bg-lime-500 hover:bg-lime-400 text-gray-950' : 'bg-white text-gray-700 hover:bg-gray-50 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700'"
             @click="tab = 'voucher'; $dispatch('tab-change')"
+            data-i18n="tab_voucher"
           >
             Voucher
           </button>
           <button
-            class="px-4 py-2 w-full text-white"
-            :class="tab === 'anggota' ? 'bg-lime-500 hover:bg-lime-400' : 'bg-gray-800 hover:bg-gray-700'"
+            class="px-4 py-2 w-full font-medium transition-colors cursor-pointer"
+            :class="tab === 'anggota' ? 'bg-lime-500 hover:bg-lime-400 text-gray-950' : 'bg-white text-gray-700 hover:bg-gray-50 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700'"
             @click="tab = 'anggota'; $dispatch('tab-change')"
+            data-i18n="tab_member"
           >
             Anggota
           </button>
@@ -88,13 +92,14 @@
             <input type="hidden" name="popup" value="true" />
 
             <template x-if="tab === 'voucher'">
-              <div class="relative text-white">
+              <div class="relative text-gray-900 dark:text-white">
                 <input
                   id="form-voucher"
-                  class="peer py-3 px-4 ps-11 block w-full bg-gray-800 border-transparent rounded-lg text-sm focus:border-lime-500 focus:ring-lime-500 disabled:opacity-50 disabled:pointer-events-none"
+                  class="peer py-3 px-4 ps-11 block w-full bg-white border border-gray-300 dark:bg-gray-800 dark:border-transparent rounded-lg text-sm focus:border-lime-500 focus:ring-lime-500 disabled:opacity-50 disabled:pointer-events-none"
                   name="voucher"
                   type="text"
                   placeholder="Kode Voucher"
+                  data-i18n-placeholder="ph_voucher"
                   oninput="this.value = this.value.toLowerCase()"
                 />
                 <div
@@ -124,14 +129,15 @@
 
             <template x-if="tab === 'anggota'">
               <div class="space-y-2">
-                <div class="relative text-white">
+                <div class="relative text-gray-900 dark:text-white">
                   <input
                     id="form-username"
-                    class="peer py-3 px-4 ps-11 block w-full bg-gray-800 border-transparent rounded-lg text-sm focus:border-lime-500 focus:ring-lime-500 disabled:opacity-50 disabled:pointer-events-none"
+                    class="peer py-3 px-4 ps-11 block w-full bg-white border border-gray-300 dark:bg-gray-800 dark:border-transparent rounded-lg text-sm focus:border-lime-500 focus:ring-lime-500 disabled:opacity-50 disabled:pointer-events-none"
                     name="username"
                     type="text"
                     value="$(username)"
-                    placeholder="Username"
+                    placeholder="Nama Pengguna"
+                    data-i18n-placeholder="ph_username"
                     oninput="this.value = this.value.toLowerCase()"
                   />
                   <div
@@ -155,13 +161,14 @@
                   </div>
                 </div>
 
-                <div class="relative text-white" x-data="{ showPassword: false }">
+                <div class="relative text-gray-900 dark:text-white" x-data="{ showPassword: false }">
                   <!-- Input Password -->
                   <input
-                    class="peer py-3 px-4 ps-11 block w-full bg-gray-800 border-transparent rounded-lg text-sm focus:border-lime-500 focus:ring-lime-500 disabled:opacity-50 disabled:pointer-events-none"
+                    class="peer py-3 px-4 ps-11 block w-full bg-white border border-gray-300 dark:bg-gray-800 dark:border-transparent rounded-lg text-sm focus:border-lime-500 focus:ring-lime-500 disabled:opacity-50 disabled:pointer-events-none"
                     name="password"
                     :type="showPassword ? 'text' : 'password'"
-                    placeholder="Password"
+                    placeholder="Kata Sandi"
+                    data-i18n-placeholder="ph_password"
                   />
 
                   <!-- Icon Key -->
@@ -202,10 +209,10 @@
               </div>
             </template>
 
-            <input class="bg-lime-500 hover:bg-lime-400 text-white font-semibold py-3 w-full rounded-lg cursor-pointer" type="submit" value="Masuk" />
+            <input class="bg-lime-500 hover:bg-lime-400 text-gray-950 font-semibold py-3 w-full rounded-lg cursor-pointer transition-colors" type="submit" value="Masuk" data-i18n-value="btn_login" />
           </div>
         </form>
-        <p class="py-6 text-white">Powered by <a href="https://lyrihkaesa.github.io" class="text-lime-500 hover:text-lime-400">Kaesa Lyrih</a></p>
+        <p class="py-6 text-gray-600 dark:text-gray-300">Powered by <a href="https://lyrihkaesa.github.io" class="text-lime-600 dark:text-lime-500 hover:text-lime-500 dark:hover:text-lime-400">Kaesa Lyrih</a></p>
       </div>
     </section>
   </body>
