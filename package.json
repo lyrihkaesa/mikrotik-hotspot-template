@@ -4,6 +4,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "test": "node --test scripts/test-hotspot.js",
     "favicon": "node scripts/generate-favicon.js",
     "assets": "node scripts/generate-favicon.js"
   },

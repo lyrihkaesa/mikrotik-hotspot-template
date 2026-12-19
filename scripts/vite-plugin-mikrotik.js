@@ -209,26 +209,32 @@ export function mikrotikHotspotPlugin(options = {}) {
       });
 
       const report = validateMikrotikDist(distDir);
-      console.log('\n[mikrotik-hotspot] === Laporan Build & Validasi dist/ ===');
-      console.log(`[mikrotik-hotspot] Total file  : ${report.files.length}`);
-      console.log(`[mikrotik-hotspot] Total ukuran: ${report.totalKB} KB`);
+      const useColor = process.stdout.isTTY !== false && !process.env.NO_COLOR;
+      const c = (code, s) => (useColor ? `\x1b[${code}m${s}\x1b[0m` : s);
+      const tag = c('36;1', '[mikrotik-hotspot]');
+      const sizeColor =
+        report.totalBytes > 500 * 1024 ? '31;1' : report.totalBytes > 250 * 1024 ? '33;1' : '32;1';
+
+      console.log(`\n${tag} ${c('1', '=== Laporan Build & Validasi dist/ ===')}`);
+      console.log(`${tag} Total file   : ${c('1', String(report.files.length))}`);
+      console.log(`${tag} Total ukuran : ${c(sizeColor, `${report.totalKB} KB`)}`);
 
       if (report.warnings.length > 0) {
-        console.log('\n[mikrotik-hotspot] Peringatan:');
+        console.log(`\n${tag} ${c('33;1', 'Peringatan:')}`);
         for (const w of report.warnings) {
-          console.warn(`  ⚠ ${w}`);
+          console.warn(`  ${c('33', '⚠')} ${c('33', w)}`);
         }
       }
 
       if (report.errors.length > 0) {
-        console.log('\n[mikrotik-hotspot] Error validasi:');
+        console.log(`\n${tag} ${c('31;1', 'Error validasi:')}`);
         for (const e of report.errors) {
-          console.error(`  ✖ ${e}`);
+          console.error(`  ${c('31', '✖')} ${c('31', e)}`);
         }
         throw new Error(`Validasi MikroTik gagal dengan ${report.errors.length} error.`);
       }
 
-      console.log('[mikrotik-hotspot] ✔ Semua cek best practice MikroTik lulus. dist/ siap upload!\n');
+      console.log(`\n${tag} ${c('32;1', '✔ Semua cek best practice MikroTik lulus. dist/ siap upload!')}\n`);
     },
   };
 }

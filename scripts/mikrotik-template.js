@@ -528,7 +528,13 @@ export function validateMikrotikDist(distDir) {
 
       const extUrls = findExternalUrls(content, ext);
       for (const url of extUrls) {
-        warnings.push(`${file.rel}: URL eksternal terdeteksi (${url}) — user hotspot sebelum login tidak punya akses internet`);
+        let host = url;
+        try {
+          host = new URL(url.startsWith('//') ? `https:${url}` : url).hostname;
+        } catch {}
+        warnings.push(
+          `${file.rel}: URL eksternal terdeteksi (${url}) — user sebelum login belum punya internet. Jika ingin tetap bisa diakses, tambahkan domain "${host}" ke Walled Garden (Winbox: IP → Hotspot → Walled Garden → Dst. Host).`
+        );
       }
     }
   }
