@@ -221,9 +221,12 @@ export function mikrotikHotspotPlugin(options = {}) {
 
       if (report.warnings.length > 0) {
         console.log(`\n${tag} ${c('33;1', 'Peringatan:')}`);
-        for (const w of report.warnings) {
+        report.warnings.forEach((w, idx) => {
           console.warn(`  ${c('33', '⚠')} ${c('33', w)}`);
-        }
+          if (idx < report.warnings.length - 1) {
+            console.warn(`  ${c('90', '────────────────────────────────────────')}`);
+          }
+        });
       }
 
       if (report.errors.length > 0) {

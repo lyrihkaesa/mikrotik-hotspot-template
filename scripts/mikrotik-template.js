@@ -533,7 +533,7 @@ export function validateMikrotikDist(distDir) {
           host = new URL(url.startsWith('//') ? `https:${url}` : url).hostname;
         } catch {}
         warnings.push(
-          `${file.rel}: URL eksternal terdeteksi (${url}) — user sebelum login belum punya internet. Jika ingin tetap bisa diakses, tambahkan domain "${host}" ke Walled Garden (Winbox: IP → Hotspot → Walled Garden → Dst. Host).`
+          `${file.rel}: URL eksternal terdeteksi (${url}) — user sebelum login belum punya internet. Jika ingin tetap bisa diakses, tambahkan domain "${host}" ke Walled Garden:\n      Winbox  : IP → Hotspot → Walled Garden → Dst. Host = ${host}\n      Terminal: /ip hotspot walled-garden add dst-host=${host} action=allow`
         );
       }
     }
