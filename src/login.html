@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
   <head>
     <meta charset="utf-8" />
     <meta http-equiv="pragma" content="no-cache" />
     <meta http-equiv="expires" content="-1" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Kaesa Hotspot - Login</title>
-    <link rel="preload" type="image/x-icon" href="/favicon.ico" as="icon" />
+    <link rel="icon" type="image/x-icon" href="./favicon.ico" />
     <link href="./css/output.css" rel="stylesheet" />
     <script src="./js/hotspot-ui.js"></script>
     <script defer src="./js/alpine-3.14.8/cdn.min.js"></script>
@@ -35,21 +35,32 @@
       <input type="hidden" name="popup" value="true" />
     </form>
 
-    <script src="/md5.js"></script>
+    <script src="./md5.js"></script>
     <script>
       function doLogin() {
         if (document.login.voucher) {
-          const voucher = document.login.voucher.value + '';
-          document.sendin.username.value = voucher.trim();
-          document.sendin.password.value = hexMD5('$(chap-id)' + voucher.trim() + '$(chap-challenge)');
+          const voucher = (document.login.voucher.value + '').trim();
+          document.sendin.username.value = voucher;
+          document.sendin.password.value = hexMD5('$(chap-id)' + voucher + '$(chap-challenge)');
         } else {
-          const username = document.login.username.value + '';
-          const password = document.login.password.value + '';
-          document.sendin.username.value = username.trim();
-          document.sendin.password.value = hexMD5('$(chap-id)' + password.trim() + '$(chap-challenge)');
+          const username = (document.login.username.value + '').trim();
+          const password = (document.login.password.value + '').trim();
+          document.sendin.username.value = username;
+          document.sendin.password.value = hexMD5('$(chap-id)' + password + '$(chap-challenge)');
         }
         document.sendin.submit();
         return false;
+      }
+    </script>
+    $(else)
+    <script>
+      function doLogin() {
+        if (document.login.voucher) {
+          const voucher = (document.login.voucher.value + '').trim();
+          document.login.username.value = voucher;
+          document.login.password.value = voucher;
+        }
+        return true;
       }
     </script>
     $(endif)
@@ -115,13 +126,15 @@
           </div>
 
           <!-- prettier-ignore -->
-          <form class="w-full" name="login" action="$(link-login-only)" method="post" $(if chap-id) onSubmit="return doLogin()" $(endif)>
+          <form class="w-full" name="login" action="$(link-login-only)" method="post" onSubmit="return doLogin()">
             <div class="flex flex-col space-y-3">
             <input type="hidden" name="dst" value="$(link-orig)" />
             <input type="hidden" name="popup" value="true" />
 
             <template x-if="tab === 'voucher'">
               <div class="relative text-gray-900 dark:text-white">
+                <input type="hidden" name="username" />
+                <input type="hidden" name="password" />
                 <input
                   id="form-voucher"
                   class="peer py-2.5 px-3.5 ps-10 block w-full bg-white border border-gray-200 dark:bg-gray-900 dark:border-gray-800 rounded-xl text-sm outline-none focus:border-lime-500 dark:focus:border-lime-500 focus:ring-2 focus:ring-lime-500/20 transition-all disabled:opacity-50 disabled:pointer-events-none"

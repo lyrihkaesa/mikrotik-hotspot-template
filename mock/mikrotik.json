@@ -28,6 +28,7 @@
     "bytes-in-nice": "148.2 MiB",
     "bytes-out-nice": "24.6 MiB",
     "remain-bytes-total-nice": "827.2 MiB",
+    "limit-bytes-total": "1048576000",
     "refresh-timeout": "1m",
     "refresh-timeout-secs": "60",
     "popup": "false",

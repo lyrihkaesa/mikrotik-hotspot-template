@@ -426,6 +426,7 @@ export function buildStudioHtml({ currentPage, currentScenario, scenarios, modeL
       var fieldToggles = {
         'mac': true,
         'remain-bytes-total-nice': true,
+        'limit-bytes-total': true,
         'session-time-left': true,
         'refresh-timeout': true,
         'blocked': false
@@ -433,6 +434,7 @@ export function buildStudioHtml({ currentPage, currentScenario, scenarios, modeL
       var FIELD_META = [
         { key: 'mac', id: 'Alamat MAC ($(mac))', en: 'MAC Address ($(mac))' },
         { key: 'remain-bytes-total-nice', id: 'Sisa Kuota ($(remain-bytes-total-nice))', en: 'Quota Left ($(remain-bytes-total-nice))' },
+        { key: 'limit-bytes-total', id: 'Total Kuota ($(limit-bytes-total))', en: 'Total Quota ($(limit-bytes-total))' },
         { key: 'session-time-left', id: 'Sisa Waktu ($(session-time-left))', en: 'Time Left ($(session-time-left))' },
         { key: 'refresh-timeout', id: 'Perbarui Status ($(refresh-timeout))', en: 'Status Refresh ($(refresh-timeout))' },
         { key: 'blocked', id: 'Peringatan Iklan ($(blocked))', en: 'Advert Required ($(blocked))' }

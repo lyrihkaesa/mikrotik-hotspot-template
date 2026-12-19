@@ -9,6 +9,7 @@
     <meta http-equiv="pragma" content="no-cache" />
     <meta http-equiv="expires" content="-1" />
     <title>Kaesa Hotspot - Status</title>
+    <link rel="icon" type="image/x-icon" href="./favicon.ico" />
     <link href="./css/output.css" rel="stylesheet" />
     <script src="./js/hotspot-ui.js"></script>
     <script>
@@ -91,6 +92,12 @@
               <tr>
                 <td class="px-3.5 py-2.5 text-gray-500 dark:text-gray-400" data-i18n="lbl_quota_left">Sisa Kuota</td>
                 <td class="px-3.5 py-2.5 text-right font-medium text-lime-600 dark:text-lime-400">$(remain-bytes-total-nice)</td>
+              </tr>
+              $(endif)
+              $(if limit-bytes-total)
+              <tr>
+                <td class="px-3.5 py-2.5 text-gray-500 dark:text-gray-400" data-i18n="lbl_quota_total">Total Kuota</td>
+                <td class="px-3.5 py-2.5 text-right font-mono text-gray-900 dark:text-gray-100" id="hs-quota-total" data-bytes="$(limit-bytes-total)">$(limit-bytes-total)</td>
               </tr>
               $(endif)
               $(if session-time-left)
@@ -176,6 +183,20 @@
           if (m > 0 || h > 0 || d > 0) parts.push(m + 'm');
           parts.push(s + 's');
           return parts.join(' ');
+        }
+
+        function formatBytes(raw) {
+          var n = parseFloat(raw);
+          if (isNaN(n) || n <= 0) return raw;
+          if (n >= 1073741824) return (n / 1073741824).toFixed(2) + ' GiB';
+          if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MiB';
+          if (n >= 1024) return (n / 1024).toFixed(1) + ' KiB';
+          return n + ' B';
+        }
+
+        var totalQuotaEl = document.getElementById('hs-quota-total');
+        if (totalQuotaEl) {
+          totalQuotaEl.textContent = formatBytes(totalQuotaEl.getAttribute('data-bytes'));
         }
 
         var upEl = document.getElementById('hs-uptime');
