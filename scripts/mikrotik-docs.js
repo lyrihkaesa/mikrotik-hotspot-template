@@ -177,11 +177,12 @@ export const VARIABLE_GROUPS = [
     ],
   },
   {
-    id: 'Kondisional & Auth',
-    en: 'Conditionals & Auth',
+    id: 'Kondisional & Auth (CHAP vs PAP)',
+    en: 'Conditionals & Auth (CHAP vs PAP)',
     items: [
       { v: '$(if cond)...$(elif cond)...$(else)...$(endif)', id: 'Percabangan logika langsung di dalam HTML RouterOS.', en: 'Conditional branching evaluated directly by RouterOS.' },
-      { v: '$(chap-id) & $(chap-challenge)', id: 'Token acak dari RouterOS untuk hash password MD5 CHAP.', en: 'Challenge tokens used with md5.js for CHAP auth.' },
+      { v: '$(chap-id) & $(chap-challenge)', id: 'CHAP (Challenge-Handshake Authentication Protocol): metode login default MikroTik agar password tidak dikirim polos. Browser mengacak chap-id + password + chap-challenge dengan md5.js menjadi hash MD5 sebelum dikirim ke router.', en: 'CHAP (Challenge-Handshake Authentication Protocol): MikroTik default login method so passwords are never sent in plain text. The browser hashes chap-id + password + chap-challenge with md5.js before sending.' },
+      { v: 'HTTP PAP (Tanpa CHAP)', id: 'Password dikirim langsung apa adanya ke router (hanya terjadi jika HTTP CHAP dimatikan di Server Profile).', en: 'Sends password directly without hashing (only active when HTTP CHAP is disabled in Server Profile).' },
       { v: '$(error)', id: 'Pesan error hasil terjemahan dari errors.txt.', en: 'Formatted error message mapped via errors.txt.' },
       { v: '*-esc', id: 'Tambahkan -esc di akhir variabel agar aman di URL/JS.', en: 'Append -esc to URL-encode any variable safely.' },
     ],

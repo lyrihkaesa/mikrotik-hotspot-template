@@ -54,9 +54,16 @@
     </script>
     $(endif)
 
-    <section class="px-4 py-6">
-      <div class="flex items-center flex-col">
-        <img src="./img/favicon-150x150.png" alt="Logo Pondok Mbodo" />
+    <section class="min-h-screen flex items-center justify-center px-4 pt-16 pb-8">
+      <div class="w-full max-w-md flex items-center flex-col">
+        <div class="mb-3 p-2.5 rounded-2xl bg-white shadow-sm ring-1 ring-gray-200 dark:bg-gray-900 dark:ring-gray-800">
+          <img
+            src="./img/favicon-150x150.png"
+            alt="Logo Pondok Mbodo"
+            class="w-20 h-20 object-contain rounded-xl"
+          />
+        </div>
+        <h1 class="text-lg font-semibold tracking-tight text-gray-900 dark:text-white">Pondok Mbodo Hotspot</h1>
 
         <p class="text-gray-600 dark:text-gray-400 text-center py-4">
           $(if error == "")<span data-i18n="login_prompt">Tolong masuk untuk menggunakan layanan internet hotspot</span> $(if trial == 'yes')<br /><span data-i18n="trial_prefix">Tersedia uji coba gratis, </span>
@@ -66,28 +73,31 @@
         <p class="text-red-600 dark:text-red-500 text-center pt-2">$(error)</p>
         $(endif)
 
-        <div class="relative z-0 w-full max-w-md flex border rounded-xl overflow-hidden border-gray-300 dark:border-gray-900">
-          <button
-            class="px-4 py-2 w-full font-medium transition-colors cursor-pointer"
-            :class="tab === 'voucher' ? 'bg-lime-500 hover:bg-lime-400 text-gray-950' : 'bg-white text-gray-700 hover:bg-gray-50 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700'"
-            @click="tab = 'voucher'; $dispatch('tab-change')"
-            data-i18n="tab_voucher"
-          >
-            Voucher
-          </button>
-          <button
-            class="px-4 py-2 w-full font-medium transition-colors cursor-pointer"
-            :class="tab === 'anggota' ? 'bg-lime-500 hover:bg-lime-400 text-gray-950' : 'bg-white text-gray-700 hover:bg-gray-50 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700'"
-            @click="tab = 'anggota'; $dispatch('tab-change')"
-            data-i18n="tab_member"
-          >
-            Anggota
-          </button>
-        </div>
+        <div class="w-full bg-white dark:bg-gray-900/70 border border-gray-200 dark:border-gray-800 rounded-2xl p-5 shadow-sm dark:shadow-none space-y-4">
+          <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-gray-100 dark:bg-gray-950/80 border border-gray-200/80 dark:border-gray-800">
+            <button
+              type="button"
+              class="py-2 px-3 rounded-lg text-sm font-semibold transition-all cursor-pointer"
+              :class="tab === 'voucher' ? 'bg-lime-500 text-gray-950 shadow-xs' : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'"
+              @click="tab = 'voucher'; $dispatch('tab-change')"
+              data-i18n="tab_voucher"
+            >
+              Voucher
+            </button>
+            <button
+              type="button"
+              class="py-2 px-3 rounded-lg text-sm font-semibold transition-all cursor-pointer"
+              :class="tab === 'anggota' ? 'bg-lime-500 text-gray-950 shadow-xs' : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'"
+              @click="tab = 'anggota'; $dispatch('tab-change')"
+              data-i18n="tab_member"
+            >
+              Anggota
+            </button>
+          </div>
 
-        <!-- prettier-ignore -->
-        <form class="w-full max-w-md" name="login" action="$(link-login-only)" method="post" $(if chap-id) onSubmit="return doLogin()" $(endif)>
-          <div class="flex flex-col space-y-4">
+          <!-- prettier-ignore -->
+          <form class="w-full" name="login" action="$(link-login-only)" method="post" $(if chap-id) onSubmit="return doLogin()" $(endif)>
+            <div class="flex flex-col space-y-3.5">
             <input type="hidden" name="dst" value="$(link-orig)" />
             <input type="hidden" name="popup" value="true" />
 
@@ -209,10 +219,11 @@
               </div>
             </template>
 
-            <input class="bg-lime-500 hover:bg-lime-400 text-gray-950 font-semibold py-3 w-full rounded-lg cursor-pointer transition-colors" type="submit" value="Masuk" data-i18n-value="btn_login" />
-          </div>
-        </form>
-        <p class="py-6 text-gray-600 dark:text-gray-300">Powered by <a href="https://lyrihkaesa.github.io" class="text-lime-600 dark:text-lime-500 hover:text-lime-500 dark:hover:text-lime-400">Kaesa Lyrih</a></p>
+            <input class="bg-lime-500 hover:bg-lime-400 text-gray-950 font-semibold py-3 w-full rounded-xl cursor-pointer transition-colors" type="submit" value="Masuk" data-i18n-value="btn_login" />
+            </div>
+          </form>
+        </div>
+        <p class="py-6 text-sm text-gray-500 dark:text-gray-400">Powered by <a href="https://lyrihkaesa.github.io" class="text-lime-600 dark:text-lime-500 hover:underline">Kaesa Lyrih</a></p>
       </div>
     </section>
   </body>

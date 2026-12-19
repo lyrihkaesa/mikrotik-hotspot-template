@@ -66,6 +66,10 @@ Setiap halaman UI hotspot sudah dilengkapi [src/js/hotspot-ui.js](src/js/hotspot
 | **Modifier** | `*-esc` (mis. `$(link-orig-esc)`) | URL-encode agar aman di link / JavaScript |
 | **Kondisional** | `$(if cond)...$(elif cond)...$(else)...$(endif)` | Percabangan logika langsung di HTML RouterOS |
 
+#### Apa itu CHAP vs PAP?
+- **CHAP (*Challenge-Handshake Authentication Protocol*):** Metode login default MikroTik agar password **tidak dikirim polos** lewat WiFi. Browser menggabungkan `$(chap-id) + password + $(chap-challenge)`, lalu mengacaknya jadi **hash MD5** memakai `md5.js`.
+- **HTTP PAP (Tanpa CHAP):** Password dikirim apa adanya tanpa di-hash (hanya aktif jika opsi *HTTP CHAP* dimatikan di **IP → Hotspot → Server Profiles → Login**).
+
 ### 6. Cara Pasang ke MikroTik
 1. Jalankan `npm run build`.
 2. Upload seluruh folder `dist/` ke **Winbox → Files** (mis. rename menjadi `hotspot-custom`).
@@ -122,5 +126,9 @@ All hotspot UI pages include [src/js/hotspot-ui.js](src/js/hotspot-ui.js) (~6.4 
 - Checks balanced `$(if ...)` / `$(endif)` conditionals across all HTML files.
 - Warns about external CDN URLs (unauthenticated hotspot clients have no internet access).
 - Prints total `dist/` size to help stay within router flash limits.
+
+#### What is CHAP vs PAP?
+- **CHAP (*Challenge-Handshake Authentication Protocol*):** MikroTik's default login method so passwords are **never sent in plain text** over WiFi. The browser hashes `$(chap-id) + password + $(chap-challenge)` with `md5.js` into an MD5 hash before submitting.
+- **HTTP PAP (No CHAP):** Sends the password directly without hashing (only used if *HTTP CHAP* is disabled under **IP → Hotspot → Server Profiles → Login**).
 
 Referensi resmi / Official docs: <https://manual.mikrotik.com/docs/authentication-authorization-accounting/hotspot-captive-portal/>

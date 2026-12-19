@@ -136,10 +136,26 @@
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       btn.title = dict['theme_' + m] || m;
       btn.className =
-        'w-7 h-7 flex items-center justify-center rounded-md transition-colors cursor-pointer ' +
+        'w-7 h-7 flex items-center justify-center rounded-lg transition-all cursor-pointer ' +
         (active
-          ? 'bg-gray-200 text-lime-700 dark:bg-gray-700 dark:text-lime-400'
-          : 'text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-100');
+          ? 'bg-gray-100 text-lime-600 shadow-xs ring-1 ring-gray-200 dark:bg-gray-800 dark:text-lime-400 dark:ring-gray-700'
+          : 'text-gray-400 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200');
+    }
+  }
+
+  function updateLangButtons(lang) {
+    var langs = ['id', 'en'];
+    for (var i = 0; i < langs.length; i++) {
+      var l = langs[i];
+      var btn = document.getElementById('hs-lang-' + l);
+      if (!btn) continue;
+      var active = l === lang;
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.className =
+        'px-2 h-7 flex items-center justify-center rounded-lg text-[11px] font-semibold tracking-wide transition-all cursor-pointer ' +
+        (active
+          ? 'bg-gray-100 text-gray-900 shadow-xs ring-1 ring-gray-200 dark:bg-gray-800 dark:text-white dark:ring-gray-700'
+          : 'text-gray-400 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200');
     }
   }
 
@@ -181,9 +197,7 @@
       if (dict[vKey] !== undefined) values[k].value = dict[vKey];
     }
 
-    var lBtn = document.getElementById('hs-lang-btn');
-    if (lBtn) lBtn.textContent = lang.toUpperCase();
-
+    updateLangButtons(lang);
     updateThemeButtons(getTheme());
   }
 
@@ -191,22 +205,30 @@
     if (document.getElementById('hs-controls')) return;
     var wrap = document.createElement('div');
     wrap.id = 'hs-controls';
-    wrap.className = 'fixed top-3 right-3 z-50 flex items-center gap-1.5';
+    wrap.className =
+      'fixed top-3.5 right-3.5 z-50 inline-flex items-center gap-1 p-1 rounded-xl border border-gray-200/90 bg-white/85 backdrop-blur-md shadow-sm dark:border-gray-800 dark:bg-gray-900/85';
 
-    // Language toggle
-    var langBtn = document.createElement('button');
-    langBtn.id = 'hs-lang-btn';
-    langBtn.type = 'button';
-    langBtn.className =
-      'h-8 px-2.5 rounded-lg text-xs font-semibold border border-gray-300 bg-white/90 text-gray-800 hover:border-lime-500 dark:border-gray-700 dark:bg-gray-900/90 dark:text-gray-100 cursor-pointer transition-colors';
-    langBtn.addEventListener('click', function () {
-      applyLang(getLang() === 'id' ? 'en' : 'id');
+    // Segmented language switcher (ID / EN)
+    var langGroup = document.createElement('div');
+    langGroup.className = 'flex items-center gap-0.5';
+    ['id', 'en'].forEach(function (l) {
+      var btn = document.createElement('button');
+      btn.id = 'hs-lang-' + l;
+      btn.type = 'button';
+      btn.textContent = l.toUpperCase();
+      btn.addEventListener('click', function () {
+        applyLang(l);
+      });
+      langGroup.appendChild(btn);
     });
+
+    // Subtle divider
+    var divider = document.createElement('div');
+    divider.className = 'w-px h-4 mx-0.5 bg-gray-200 dark:bg-gray-800';
 
     // Filament-style 3-way segmented theme switcher (Light / Dark / System)
     var themeGroup = document.createElement('div');
-    themeGroup.className =
-      'flex items-center p-0.5 rounded-lg border border-gray-300 bg-white/90 dark:border-gray-700 dark:bg-gray-900/90';
+    themeGroup.className = 'flex items-center gap-0.5';
 
     ['light', 'dark', 'system'].forEach(function (mode) {
       var btn = document.createElement('button');
@@ -219,7 +241,8 @@
       themeGroup.appendChild(btn);
     });
 
-    wrap.appendChild(langBtn);
+    wrap.appendChild(langGroup);
+    wrap.appendChild(divider);
     wrap.appendChild(themeGroup);
     document.body.appendChild(wrap);
   }
