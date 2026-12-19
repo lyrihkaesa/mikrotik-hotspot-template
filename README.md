@@ -83,8 +83,10 @@ mikrotik-hotspot-template/
 │   └── generate-favicon.js           # Tool optimasi logo/background (`npm run assets`)
 ├── images/                           # Screenshot README & gambar dokumentasi
 ├── .agents/skills/
-│   └── mikrotik-hotspot-template/
-│       └── SKILL.md                  # Panduan struktur & aturan repo untuk AI agent
+│   ├── mikrotik-hotspot-template/
+│   │   └── SKILL.md                  # Skill repo ini (Vite + Tailwind v4 + Studio: src/ -> dist/)
+│   └── mikrotik-hotspot-guide/
+│       └── SKILL.md                  # Skill umum ramah pemula (HTML/CSS/JS murni, tanpa Node.js)
 ├── vite.config.js                    # Konfigurasi Vite + @tailwindcss/vite
 ├── package.json
 └── README.md
@@ -130,6 +132,17 @@ File sumber mentah `logo.*` / `bg.*` / `background.*` (kecuali `bg.webp`) otomat
 - Memperingatkan URL eksternal/CDN (karena user sebelum login belum punya internet).
 - Menampilkan laporan ukuran total `dist/` (target hemat < 250 KB; saat ini **~146 KB**).
 
+### 7. Agent Skills (Panduan AI Assistant)
+Repo ini menyediakan **2 Agent Skill** di folder `.agents/skills/` (otomatis terdeteksi oleh AI — cukup panggil lewat bahasa natural, bukan slash command `/`):
+| Skill | Kapan Dipakai | Alur |
+| --- | --- | --- |
+| [`mikrotik-hotspot-template`](./.agents/skills/mikrotik-hotspot-template/SKILL.md) | Mengembangkan / mengubah template di **repo ini** (Vite + Tailwind CSS v4 + Studio). | Edit di `src/` → preview (`npm run dev`) → `npm run build` → upload `dist/` |
+| [`mikrotik-hotspot-guide`](./.agents/skills/mikrotik-hotspot-guide/SKILL.md) | Panduan ramah pemula untuk membuat template **tanpa Node.js** (HTML/CSS/JS biasa). | Edit di satu folder (`hotspot-nama-wifi/`) → cek di browser → upload ke Winbox |
+
+Contoh perintah:
+- *"Pakai skill `mikrotik-hotspot-guide`, buatkan template hotspot untuk warkop saya."*
+- *"Pakai skill `mikrotik-hotspot-template`, tambahkan info harga paket di halaman login."*
+
 ---
 
 ## 🇬🇧 English
@@ -155,3 +168,7 @@ npm run preview  # Preview the exact compiled dist/ bundle inside Studio
 2. Upload `dist/` to **Winbox → Files** (e.g., rename to `hotspot-custom`).
 3. Set **HTML Directory Override** under **IP → Hotspot → Server Profiles → General** to `flash/hotspot-custom`.
 4. Refer to official MikroTik docs: <https://manual.mikrotik.com/docs/authentication-authorization-accounting/hotspot-captive-portal/>
+
+### 4. Agent Skills
+- [`mikrotik-hotspot-template`](./.agents/skills/mikrotik-hotspot-template/SKILL.md) — For this Vite + Tailwind CSS v4 repo (`src/` → Studio preview → `npm run build` → `dist/`).
+- [`mikrotik-hotspot-guide`](./.agents/skills/mikrotik-hotspot-guide/SKILL.md) — Beginner-friendly plain HTML/CSS/JS guide (**no Node.js**, single folder `hotspot-nama-wifi/` ready for Winbox).

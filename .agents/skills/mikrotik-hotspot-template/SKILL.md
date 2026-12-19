@@ -3,7 +3,22 @@ name: mikrotik-hotspot-template
 description: Guide for working on this MikroTik Hotspot template repository (Vite + Tailwind CSS v4 + offline ID/EN i18n + Filament-style Light/Dark/System theme + Hotspot Studio simulator + asset optimizer). Use when editing hotspot pages, styles, mock variables, scripts, or optimizing logos/backgrounds for RouterOS.
 ---
 
-# MikroTik Hotspot Template Skill
+# MikroTik Hotspot Template Skill (Vite + Tailwind CSS v4 + Studio)
+
+> **Don't want Node.js / Vite / `src/` → `dist/`?** Use the companion skill **`mikrotik-hotspot-guide`** instead (plain HTML/CSS/JS in a single folder).
+
+## Beginner-Friendly Workflow Rules (WAJIB)
+
+When helping a beginner use this repo's tools, keep explanations simple and jargon-free:
+1. **Always explain the simple flow:**
+   ```text
+   Edit di src/  ──►  Preview di Studio (npm run dev)  ──►  Compile (npm run build)  ──►  Upload isi dist/ ke Winbox
+   ```
+   - **`src/`** = tempat edit (kode sumber, teks, warna, logo).
+   - **`dist/`** = hasil jadi (otomatis dibuat oleh `npm run build`, **jangan edit manual**).
+2. **Avoid confusing terms** like *"figura"*, *"bundling"*, or *"hash busting"* — use plain words (e.g. *Datar tanpa kotak pembungkus* vs *Model Kartu dalam kotak rapi*).
+3. **Never ask confusing folder questions** — inside this repo, always edit `src/`, verify in Studio, and run `npm run build`.
+4. **Always end finished tasks with 2 clear actions:** how to preview (`npm run dev` / `npm run preview`) and how to upload (`dist/` → Winbox `Files` → **HTML Directory Override**).
 
 ## Repository Structure
 
@@ -53,9 +68,11 @@ mikrotik-hotspot-template/
 ## Mandatory MikroTik Best Practices
 
 1. **Preserve all RouterOS variables & conditionals** (`$(...)`, `$(if ...)`, `$(elif ...)`, `$(else)`, `$(endif)`, and `-esc` suffixes) intact in `src/*.html`.
-2. **Keep CHAP auth working**: Never remove `$(if chap-id) ... $(endif)` or `src/md5.js`.
+2. **Keep CHAP & HTTP PAP auth working**: Never remove `$(if chap-id) ... $(endif)` or `src/md5.js`. On Voucher forms, map `voucher` → hidden `username`/`password` for both CHAP and PAP.
 3. **100% offline**: Never add external CDNs, Google Fonts, or remote JS/CSS — unauthenticated hotspot users have no internet access.
 4. **No Studio/mock code in `dist/`**: Dev tools live strictly under `scripts/` and `mock/`.
-5. **Respect flash storage**: Keep `dist/` lean (target < 250 KB). Run `npm run assets` whenever replacing logos or backgrounds.
-6. **Consistent UI**: Use Tailwind CSS v4 classes with light/dark support (`dark:...`) and `data-i18n` attributes (default HTML text must be natural **Indonesian**, translated via `src/js/hotspot-ui.js`).
-7. **Always run `npm run build`** after editing `src/` and confirm validation passes with 0 errors.
+5. **Clean filenames (no hashes / no `?v=`)**: Keep static asset names fixed so repeated Winbox uploads overwrite instead of filling router flash.
+6. **Respect flash storage**: Keep `dist/` lean (target < 250 KB; currently ~146 KB). Run `npm run assets` whenever replacing logos (`src/img/logo.png`) or backgrounds (`src/img/bg.*`).
+7. **Consistent UI & i18n**: Use Tailwind CSS v4 classes with light/dark/system support (`dark:...`) and `data-i18n` attributes (default HTML text must be natural **Indonesian**, translated via `src/js/hotspot-ui.js`).
+8. **Friendly errors in `src/errors.txt`**: Customize `$(error)` text inside `src/errors.txt`, never hardcode it in HTML.
+9. **Always run `npm run build`** after editing `src/` and confirm validation passes with 0 errors.
